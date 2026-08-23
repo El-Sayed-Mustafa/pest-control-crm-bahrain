@@ -1,0 +1,30 @@
+# ---------------------------------------------------------------------------
+# Client data never enters version control.
+#
+# This repository is the SOURCE of the system, not its data. The folder it is
+# built from also holds the client's real customer records, WhatsApp exports and
+# import snapshots; every one of those is excluded here on purpose.
+# ---------------------------------------------------------------------------
+*.xlsx
+*.xls
+*.csv
+.codex_tmp/
+.codex_tmp_green_chats.json
+outputs/
+client_import/
+rendered/
+
+# Local tooling and credentials
+node_modules/
+.clasprc.json
+.clasp.json
+supabase/.temp/
+.env
+.env.*
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

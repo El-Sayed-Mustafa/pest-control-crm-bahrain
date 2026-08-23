@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4c46">
+  <script>(function(){if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)){var widths=[window.innerWidth,window.screen&&window.screen.width,window.visualViewport&&window.visualViewport.width].filter(function(v){return Number(v)>0});document.documentElement.classList.add('mobile-ui');document.documentElement.style.setProperty('--mobile-viewport',Math.min.apply(Math,widths)+'px')}})();</script>
+  <title><?= appName ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include('TechnicianStyles') ?>
+</head>
+<body>
+<div id="progress" class="progress"></div>
+<section id="login-screen" class="login-screen">
+  <div class="login-card">
+    <button type="button" class="logout-btn" id="login-lang" style="float:left">English</button>
+    <div class="login-logo">🛡</div>
+    <p class="login-eyebrow">Pest Control CRM</p>
+    <h1>دخول بوابة الفني</h1>
+    <p class="login-help">اختر اسم الفني ثم أدخل كلمة المرور المسجلة في النظام.</p>
+    <label class="field">الفني <span class="required-mark">ضروري</span><select id="login-tech" required><option value="">جارٍ تحميل الفنيين...</option></select></label>
+    <label class="field">كلمة المرور <span class="required-mark">ضروري</span><input id="login-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required></label>
+    <button class="btn primary full" id="login-submit">تسجيل الدخول</button>
+    <p id="login-error" class="login-error" hidden></p>
+  </div>
+</section>
+
+<header class="topbar" id="portal-header" hidden>
+  <div class="topbar-in">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 54 12v17c0 15-9 25-22 31C19 54 10 44 10 29V12Z" fill="currentColor" opacity=".18"/>
+        <path d="M32 8 50 15v14c0 12-7 21-18 27-11-6-18-15-18-27V15Z" fill="none" stroke="currentColor" stroke-width="4"/>
+        <circle cx="32" cy="30" r="7" fill="currentColor"/><path d="M32 20v-5M23 23l-5-4M41 23l5-4M22 30h-6M42 30h6M24 37l-5 5M40 37l5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div><strong><?= appName ?></strong><span>بوابة الفني</span></div>
+    </div>
+    <div class="identity"><div class="identity-copy"><strong id="tech-name">...</strong><span id="tech-vehicle"></span></div><div class="identity-actions"><button id="tech-refresh" class="logout-btn" title="تحديث البيانات">↻ تحديث</button><button id="tech-lang" class="logout-btn">English</button><button id="tech-logout" class="logout-btn">تسجيل الخروج</button></div></div>
+  </div>
+</header>
+
+<nav class="nav" id="nav" hidden>
+  <button class="nav-btn is-on" data-page="home"><span>⌂</span>الرئيسية</button>
+  <button class="nav-btn" data-page="appointments"><span>▣</span>مواعيدي</button>
+  <button class="nav-btn" data-page="report"><span>✓</span>تقرير الزيارة</button>
+  <button class="nav-btn" data-page="myreports"><span>▤</span>تقاريري</button>
+  <button class="nav-btn" data-page="expenses"><span>ج</span>المصروفات</button>
+  <button class="nav-btn" data-page="stock"><span>□</span>العهدة</button>
+</nav>
+
+<main id="portal-main" hidden>
+  <section class="page" id="page-home">
+    <div class="hero">
+      <p>أهلاً بك</p>
+      <h1 id="welcome-name">...</h1>
+      <span>كل ما تحتاجه لزياراتك اليومية في مكان واحد.</span>
+    </div>
+    <div class="stats">
+      <button class="stat" data-goto="appointments"><b id="sum-today">-</b><span>مواعيد اليوم</span></button>
+      <button class="stat danger" data-goto="report"><b id="sum-reports">-</b><span>تقارير مطلوبة</span></button>
+      <button class="stat" data-goto="stock"><b id="sum-stock">-</b><span>أصناف معي</span></button>
+      <button class="stat" data-goto="expenses"><b id="sum-expenses">-</b><span>مصروفات الشهر</span></button>
+    </div>
+    <div class="section-title"><h2>الموعد القادم</h2></div>
+    <div id="next-appointment" class="next-card"></div>
+    <div class="quick-grid">
+      <button class="quick" data-goto="appointments"><span>📅</span><strong>عرض المواعيد</strong><small>كل الزيارات القادمة</small></button>
+      <button class="quick" data-goto="report"><span>📝</span><strong>إضافة تقرير</strong><small>إغلاق الزيارة وتسجيل الاستخدام</small></button>
+      <button class="quick" data-goto="expenses"><span>🧾</span><strong>إضافة مصروف</strong><small>بنزين أو صيانة أو مشتريات</small></button>
+      <button class="quick" data-goto="stock"><span>📦</span><strong>العهدة معي</strong><small>المبيدات والأدوات الحالية</small></button>
+    </div>
+  </section>
+
+  <section class="page" id="page-appointments" hidden>
+    <div class="page-head"><div><p>جدول العمل</p><h1>مواعيدي</h1></div><button class="icon-btn" id="appt-refresh">↻</button></div>
+    <div class="filters compact">
+      <label>من <span class="optional-mark">اختياري</span><input id="my-from" type="date"></label>
+      <label>إلى <span class="optional-mark">اختياري</span><input id="my-to" type="date"></label>
+      <button class="btn secondary" id="my-filter">تطبيق</button>
+    </div>
+    <div id="my-appointments" class="appointment-list"></div>
+  </section>
+
+  <section class="page" id="page-report" hidden>
+    <div class="page-head"><div><p>بعد انتهاء الزيارة</p><h1>تقرير الزيارة</h1></div></div>
+    <div class="card form-card">
+      <div id="tr-errors" class="form-errors" hidden></div>
+      <label class="field">اختر الموعد <span class="required-mark">ضروري</span><select id="tr-appt" required></select></label>
+      <div id="tr-appt-card" class="summary-card" hidden></div>
+      <div class="field-row">
+        <label class="field">نتيجة الزيارة <span class="required-mark">ضروري</span><select id="tr-status" required></select><small style="display:block;margin-top:4px;opacity:.7;font-size:.8em;line-height:1.4">مكتمل = تم تنفيذ الخدمة بالكامل. غير مكتمل = أي حالة تانية (العميل لم يحضر، مؤجل، أو الشغل ما خلصش).</small></label>
+        <label class="field" id="tr-reason-field" hidden>سبب عدم الإنجاز <span class="optional-mark">اختياري</span><select id="tr-reason"></select><small>اختيار السبب هو اللي بيخلي الإدارة تعرف ليه الزيارات بتتأجل.</small></label>
+        <label class="field">تم تنفيذ الخدمة؟ <span class="required-mark">ضروري</span><select id="tr-done" required><option value="">اختر</option><option value="Yes">نعم</option><option value="No">لا</option></select></label>
+      </div>
+      <div class="field-row">
+        <label class="field">تم استلام الدفع؟ <span class="required-mark">ضروري</span><select id="tr-paid" required><option value="">اختر</option><option value="Yes">نعم</option><option value="No">لا</option></select></label>
+        <label class="field">المبلغ المحصل <span class="conditional-mark">ضروري عند استلام الدفع</span><input id="tr-collected" type="number" min="0" step="0.001" placeholder="0"></label>
+      </div>
+      <div class="field-row">
+        <label class="field">طريقة الدفع <span class="conditional-mark">ضروري عند التحصيل</span><select id="tr-payment-method"></select></label>
+      </div>
+      <div class="field-row">
+        <label class="field">الضمان <span class="optional-mark">اختياري</span><select id="tr-warranty"><option value="">بدون ضمان</option><option value="1">شهر</option><option value="2">شهرين</option><option value="3">3 أشهر</option><option value="4">4 أشهر</option><option value="6">6 أشهر</option></select></label>
+      </div>
+      <label class="field">ملاحظات الفني <span class="required-mark">ضروري</span><textarea id="tr-notes" rows="4" minlength="5" required placeholder="اكتب ما تم، وما لم يتم، وما يحتاج متابعة"></textarea></label>
+
+      <div class="subsection"><h3>المبيدات والأدوات المستخدمة</h3><p>اكتب الكمية المستخدمة والكمية التي أعدتها للمخزن. الباقي يظل في عهدتك.</p></div>
+      <div id="tr-materials" class="materials"></div>
+
+      <div class="field-row">
+        <label class="field">صورة أو فيديو أو مستند <span class="optional-mark">اختياري</span><div class="upload"><input id="tr-photo" type="url" placeholder="رابط Drive"><label class="btn secondary file-btn">رفع<input id="tr-photo-file" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.mp4,.mov,.webm,.m4v,.avi,.doc,.docx,.xls,.xlsx,image/*,video/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label></div><small id="tr-photo-state"></small></label>
+        <label class="field">ملاحظة صوتية <span class="optional-mark">اختياري</span><div class="upload"><input id="tr-voice" type="url" placeholder="رابط Drive"><label class="btn secondary file-btn">رفع<input id="tr-voice-file" type="file" accept=".m4a,.mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg,audio/mp4" multiple hidden></label></div><small id="tr-voice-state"></small></label>
+      </div>
+      <div class="follow-box">
+        <label class="check"><input id="tr-follow" type="checkbox" checked> إنشاء متابعة للمكتب تلقائياً</label>
+        <div class="field-row" id="tr-follow-fields">
+          <label class="field">المتابعة بعد عدد أيام - اختياري<input id="tr-follow-days" type="number" min="1" max="365" step="1" inputmode="numeric" data-integer placeholder="مثال: 15"></label>
+          <label class="field">سبب المتابعة - اختياري<input id="tr-follow-reason" type="text" placeholder="اتركه فارغاً للاختيار التلقائي"></label>
+        </div>
+      </div>
+      <button class="btn primary full" id="tr-save" type="button" onclick="return saveReportFromButton(event)">حفظ التقرير وإغلاق الزيارة</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-myreports" hidden>
+    <div class="page-head"><div><p>ما قمت بتسجيله</p><h1>تقاريري</h1></div><button class="icon-btn" id="myreports-refresh">↻</button></div>
+    <div class="notice">تقدر تعدّل أو تحذف أي تقرير سجّلته. الحذف بيرجّع الموعد قابل لإضافة تقرير جديد.</div>
+    <div id="myreports-list" class="simple-list"></div>
+  </section>
+
+  <section class="page" id="page-expenses" hidden>
+    <div class="page-head"><div><p>المصروفات اليومية</p><h1>إضافة مصروف</h1></div></div>
+    <div class="card form-card">
+      <div id="ex-errors" class="form-errors" hidden></div>
+      <div class="field-row">
+        <label class="field">التاريخ <span class="required-mark">ضروري</span><input id="ex-date" type="date" required></label>
+        <label class="field">نوع المصروف <span class="required-mark">ضروري</span><select id="ex-category" required></select></label>
+      </div>
+      <div class="field-row">
+        <label class="field">المبلغ <span class="required-mark">ضروري</span><input id="ex-amount" type="number" min="0.001" step="0.001" placeholder="0" required></label>
+        <label class="field">رقم الموعد <span class="optional-mark">اختياري</span><select id="ex-appt"></select></label>
+      </div>
+      <label class="field">الوصف <span class="required-mark">ضروري</span><input id="ex-description" type="text" minlength="3" required placeholder="مثال: تغيير زيت السيارة"></label>
+      <label class="field">صورة الإيصال <span class="optional-mark">اختياري</span><div class="upload"><input id="ex-receipt" type="url" placeholder="رابط Drive"><label class="btn secondary file-btn">رفع<input id="ex-receipt-file" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden></label></div><small id="ex-receipt-state"></small></label>
+      <button class="btn primary full" id="ex-save">حفظ المصروف</button>
+    </div>
+    <div class="section-title"><h2>مصروفاتي الأخيرة</h2></div>
+    <div id="expense-list" class="simple-list"></div>
+  </section>
+
+  <section class="page" id="page-stock" hidden>
+    <div class="page-head"><div><p>المبيدات والأدوات</p><h1>العهدة الموجودة معي</h1></div><button class="icon-btn" id="stock-refresh">↻</button></div>
+    <div class="notice">الكميات هنا تم تسليمها لك من المكتب. الكمية المستخدمة أو المرتجعة يتم تسجيلها داخل تقرير الزيارة.</div>
+    <div id="stock-list" class="stock-grid"></div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden><div class="scrim" data-close></div><div class="modal-card"><div class="modal-head"><h2 id="modal-title"></h2><button data-close>×</button></div><div id="modal-body" class="modal-body"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<script>window.__TECH_FAST_API__={url:'https://rtmninsbqilqoenognzn.supabase.co/functions/v1/crm-api',publishableKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6InJ0bW5pbnNicWlscW9lbm9nbnpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5ODI5NTAsImV4cCI6MjEwMjU1ODk1MH0.vj7Kk0zDnPApTJX9ZZRO9HaqDc1cH_oWSqyXdX8jNhA'};</script>
+<?!= include('TechnicianScript') ?>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Only push the Apps Script source: top-level .gs / .html + appsscript.json
+# Everything else (local test harness, docs, generated output) stays local.
+
+supabase/**
+**/*.ts
+.codex_tmp/**
+**/supabase/**
+**/*.ts
+.codex_tmp/**
+outputs/**
+**/outputs/**
+client_import/**
+rendered/**
+node_modules/**
+
+**/*.md
+**/*.txt
+**/*.py
+
+package.json
+package-lock.json
+.clasp.json
+.claspignore
+.git/**

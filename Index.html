@@ -1,0 +1,1144 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102f2c">
+  <script>(function(){if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)){var widths=[window.innerWidth,window.screen&&window.screen.width,window.visualViewport&&window.visualViewport.width].filter(function(v){return Number(v)>0});document.documentElement.classList.add('mobile-ui');document.documentElement.style.setProperty('--mobile-viewport',Math.min.apply(Math,widths)+'px')}})();</script>
+  <title><?= appName ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include('Styles') ?>
+</head>
+
+<body>
+<div id="progress" class="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg class="brand-logo-office" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 5 53 13v16c0 14-8 24-21 30C19 53 11 43 11 29V13Z" fill="currentColor" opacity=".2"/>
+        <path d="M32 9 49 16v13c0 11-7 20-17 25-10-5-17-14-17-25V16Z" fill="none" stroke="currentColor" stroke-width="4"/>
+        <circle cx="32" cy="30" r="6" fill="currentColor"/><path d="M32 21v-5M24 24l-5-4M40 24l5-4M23 31h-6M41 31h6M25 37l-5 5M39 37l5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-copy">
+        <span class="brand-name"><?= appName ?></span>
+        <span class="brand-subtitle" data-i18n="brandSubtitle">Field service workspace</span>
+      </span>
+      <? if (environmentLabel) { ?>
+        <span class="environment-badge"><?= environmentLabel ?></span>
+      <? } ?>
+    </div>
+
+    <div class="top-actions">
+      <div class="whoami" id="whoami" data-i18n-title="signedInAs" title="Signed in as"></div>
+      <button class="lang-toggle" id="data-refresh" type="button" aria-label="تحديث البيانات" title="تحديث البيانات">↻ تحديث البيانات</button>
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language">العربية</button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs" data-i18n-aria="sections" aria-label="Sections">
+    <button class="tab" data-page="home" data-i18n="navHome">Home</button>
+    <button class="tab" data-page="manager" data-i18n="navManager">Manager</button>
+    <button class="tab" data-page="settings" data-i18n="navSettings">Settings</button>
+    <button class="tab" data-page="customers" data-i18n="navCustomers">Customers</button>
+    <button class="tab" data-page="leads" data-i18n="navLeads">Leads</button>
+    <button class="tab" data-page="contracts" data-i18n="navContracts">Contracts</button>
+    <button class="tab" data-page="add-customer" data-i18n="navAddCustomer">Add customer</button>
+    <button class="tab" data-page="book" data-i18n="navBook">Book appointment</button>
+    <button class="tab" data-page="appointments" data-i18n="navAppointments">Appointments</button>
+    <button class="tab" data-page="calendar" data-i18n="navCalendar">Calendar</button>
+    <button class="tab" data-page="report" data-i18n="navVisitReport">Visit report</button>
+    <button class="tab" data-page="reports" data-i18n="navAllReports">Visit reports</button>
+    <button class="tab" data-page="followups" data-i18n="navFollowUps">Follow-ups</button>
+    <button class="tab" data-page="warranties" data-i18n="navWarranties">Warranties</button>
+    <button class="tab" data-page="technicians" data-i18n="navTechnicians">Technicians</button>
+    <button class="tab" data-page="inventory" data-i18n="navInventory">Inventory</button>
+    <button class="tab" data-page="expenses" data-i18n="navExpenses">Expenses</button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="boot-error" id="boot-error" hidden>
+    <div><strong data-i18n="loadFailedTitle">Data could not be loaded</strong><span id="boot-error-message"></span></div>
+    <button class="btn btn-primary" id="boot-retry" type="button" data-i18n="retry">Retry</button>
+  </div>
+
+  <!-- HOME -->
+  <section class="page" id="page-home">
+    <div class="wrap">
+      <div class="home-hero">
+        <div>
+          <p class="eyebrow" data-i18n="homeEyebrow">Daily operations</p>
+          <h1 class="h1" data-i18n="homeTitle">What needs doing today</h1>
+          <p class="lede home-lede" data-i18n="homeIntro">Book visits, track crews, file reports and close follow-ups from one place.</p>
+        </div>
+        <div class="hero-accent" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="chips" id="home-chips">
+        <button class="chip" data-goto="calendar" type="button">
+          <span class="chip-num" id="chip-today">-</span>
+          <span class="chip-label" data-i18n="jobsToday">jobs today</span>
+        </button>
+        <button class="chip" data-goto="followups" type="button">
+          <span class="chip-num" id="chip-pending">-</span>
+          <span class="chip-label" data-i18n="followupsOpen">follow-ups open</span>
+        </button>
+        <button class="chip chip-alert" data-goto="followups" type="button" id="chip-overdue-wrap">
+          <span class="chip-num" id="chip-overdue">-</span>
+          <span class="chip-label" data-i18n="overdue">overdue</span>
+        </button>
+        <button class="chip chip-alert" data-goto="technicians" type="button" id="chip-reports-wrap">
+          <span class="chip-num" id="chip-reports">-</span>
+          <span class="chip-label" data-i18n="reportsRequired">reports required</span>
+        </button>
+        <button class="chip" data-goto="inventory" type="button" id="chip-stock-wrap">
+          <span class="chip-num" id="chip-stock">-</span>
+          <span class="chip-label" data-i18n="lowStock">low stock</span>
+        </button>
+      </div>
+
+      <div class="navgrid">
+        <button class="navcard" data-goto="book" type="button">
+          <span class="navcard-number">01</span>
+          <h2 data-i18n="bookTitle">Book appointment</h2>
+          <p data-i18n="bookDesc">Pick a customer, a time and a crew. Double booking is blocked automatically.</p>
+        </button>
+        <button class="navcard" data-goto="calendar" type="button">
+          <span class="navcard-number">02</span>
+          <h2 data-i18n="calendarTitle">Calendar</h2>
+          <p data-i18n="calendarDesc">See the whole schedule by day or week, with one clear column per crew.</p>
+        </button>
+        <button class="navcard" data-goto="customers" type="button">
+          <span class="navcard-number">03</span>
+          <h2 data-i18n="customersTitle">Customers</h2>
+          <p data-i18n="customersDesc">Open the full customer profile, service history, follow-ups and private call recordings.</p>
+        </button><button class="navcard" data-goto="appointments" type="button">
+          <span class="navcard-number">04</span>
+          <h2 data-i18n="appointmentsTitle">Appointments</h2>
+          <p data-i18n="appointmentsDesc">Search, filter, review and update any appointment.</p>
+        </button>
+        <button class="navcard" data-goto="report" type="button">
+          <span class="navcard-number">05</span>
+          <h2 data-i18n="visitReportTitle">Visit report</h2>
+          <p data-i18n="visitReportDesc">Record what happened on site and create the next follow-up automatically.</p>
+        </button>
+        <button class="navcard" data-goto="followups" type="button">
+          <span class="navcard-number">06</span>
+          <h2 data-i18n="followUpsTitle">Follow-ups</h2>
+          <p data-i18n="followUpsDesc">Keep overdue calls, revisits and payment collection at the top of the list.</p>
+        </button>
+        <button class="navcard" data-goto="technicians" type="button">
+          <span class="navcard-number">07</span>
+          <h2 data-i18n="techniciansTitle">Technicians</h2>
+          <p data-i18n="techniciansDesc">See each technician, their email, appointments, missing reports and portal link.</p>
+        </button>
+        <button class="navcard" data-goto="inventory" type="button">
+          <span class="navcard-number">08</span>
+          <h2 data-i18n="inventoryTitle">Inventory</h2>
+          <p data-i18n="inventoryDesc">Track pesticides, equipment and what is currently with every technician.</p>
+        </button>
+        <button class="navcard" data-goto="expenses" type="button">
+          <span class="navcard-number">09</span>
+          <h2 data-i18n="expensesTitle">Expenses</h2>
+          <p data-i18n="expensesDesc">Review fuel, vehicle repairs and daily technician expenses.</p>
+        </button>
+        <button class="navcard" data-goto="contracts" type="button">
+          <span class="navcard-number">10</span>
+          <h2 data-i18n="contractsTitle">Annual contracts</h2>
+          <p data-i18n="contractsDesc">Schedule recurring customer visits every one, two or three months.</p>
+        </button>
+      </div>
+
+      <p class="sheetlink"><span data-i18n="recordsInSheet">Records are stored in the spreadsheet.</span> <a id="sheet-link" href="#" target="_blank" rel="noopener" data-i18n="openSheet">Open spreadsheet</a></p>
+    </div>
+  </section>
+
+  <!-- WHATSAPP LEADS -->
+  <!-- MANAGER DASHBOARD -->
+  <section class="page" id="page-manager" hidden>
+    <!-- The code gate. Shown instead of the figures until the manager types it;
+         the server checks it again on every request behind this. -->
+    <div class="wrap mg-gate-wrap" id="mg-gate" hidden>
+      <div class="mg-gate">
+        <div class="mg-gate-icon" aria-hidden="true">🔒</div>
+        <h1 class="h1" id="mg-gate-title">Manager</h1>
+        <p class="lede" id="mg-gate-lede">This page is protected. Enter the code to open it.</p>
+        <form class="mg-gate-form" id="mg-gate-form">
+          <input id="mg-gate-input" type="password" inputmode="numeric" autocomplete="off"
+                 aria-label="Manager code" placeholder="••••">
+          <button class="btn btn-primary" id="mg-gate-go" type="submit">Open</button>
+        </form>
+        <p class="mg-gate-error" id="mg-gate-error" hidden></p>
+      </div>
+    </div>
+
+    <div class="wrap mgx" id="mg-body">
+      <div class="mgx-head">
+        <div class="mgx-head-text">
+          <p class="mgx-eyebrow" data-i18n="managerEyebrow">Month summary</p>
+          <h1 class="mgx-h1" id="mg-title">Manager</h1>
+          <p class="mgx-lede" data-i18n="managerIntro">The month's money, completion rate and everything still waiting for a decision.</p>
+        </div>
+        <div class="mgx-tools">
+          <select id="mg-month" class="mgx-select" data-i18n-aria="month" aria-label="Month"></select>
+          <span class="mgx-vs" id="mg-vs-label">vs</span>
+          <select id="mg-compare" class="mgx-select" aria-label="Compare with"></select>
+          <button class="mgx-btn" id="mg-refresh" data-i18n="refresh">Refresh</button>
+          <button class="mgx-btn" id="mg-print" type="button">Print</button>
+          <button class="mgx-btn" id="mg-export" type="button">Export</button>
+        </div>
+      </div>
+
+      <section class="ops-kpis" id="mg-kpis" aria-label="KPIs"></section>
+
+      <!-- The amber rail and the revenue chart: what must be done, and how the
+           month is actually going. Everything else on the page explains these. -->
+      <section class="mgx-band">
+        <aside class="mgx-rail" aria-labelledby="mg-actions-title">
+          <h2 id="mg-actions-title" data-i18n="needsAction">Needs action</h2>
+          <p class="mgx-rail-sub" data-i18n="needsActionHint">Items waiting for a decision.</p>
+          <div id="mg-actions"></div>
+        </aside>
+
+        <div class="mgx-card">
+          <div class="mgx-card-head">
+            <h2 id="mg-trend-title">Collected revenue</h2>
+            <div class="mgx-toggle" id="mg-trend-toggle">
+              <button type="button" data-trend="months" class="is-on">6 months</button>
+              <button type="button" data-trend="days">This month</button>
+            </div>
+          </div>
+          <div id="mg-trend" class="mgx-chart-slot"></div>
+        </div>
+      </section>
+
+      <!-- Everything below is the second, heavier request. It arrives after the
+           headline figures are already on screen, so the page never waits for it. -->
+      <div id="mg-insights" hidden>
+
+        <!-- Row 1: who books, and beside it who executes + where leads go. -->
+        <section class="mgx-duo">
+          <div class="mgx-card">
+            <div class="mgx-card-head">
+              <h2 id="mg-employees-title">Booking performance</h2>
+              <span class="mgx-note" id="mg-employees-note"></span>
+            </div>
+            <div id="mg-employees"></div>
+          </div>
+          <div class="mgx-stackcol">
+            <div class="mgx-card">
+              <div class="mgx-card-head">
+                <h2 id="mg-tech-title">Crew performance</h2>
+                <span class="mgx-note" id="mg-tech-note"></span>
+              </div>
+              <div class="mgx-tablewrap">
+                <table class="mgx-table"><thead><tr id="mg-tech-head"></tr></thead><tbody id="mg-tech"></tbody></table>
+              </div>
+            </div>
+            <div class="mgx-card">
+              <div class="mgx-card-head">
+                <h2 id="mg-funnel-title">WhatsApp leads</h2>
+                <span class="mgx-note" id="mg-funnel-note"></span>
+              </div>
+              <div id="mg-funnel"></div>
+              <div id="mg-funnel-people" class="mgx-people"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2: services and geography share the full page width. -->
+        <section class="mgx-duo">
+          <div class="mgx-card">
+            <div class="mgx-card-head">
+              <h2 id="mg-service-title">Service mix</h2>
+              <span class="mgx-note" id="mg-service-note"></span>
+            </div>
+            <div id="mg-service"></div>
+          </div>
+          <div class="mgx-card">
+            <div class="mgx-card-head">
+              <h2 id="mg-geo-title">Geography</h2>
+              <div class="mgx-toggle" id="mg-geo-toggle">
+                <button type="button" data-geo="areas" class="is-on">Areas</button>
+                <button type="button" data-geo="blocks">Blocks</button>
+              </div>
+            </div>
+            <div id="mg-geo"></div>
+          </div>
+        </section>
+
+        <!-- Row 3: how the visits ended, beside the standing contracts. -->
+        <section class="mgx-duo">
+          <div class="mgx-card">
+            <div class="mgx-card-head">
+              <h2 id="mg-outcomes-title">Visit outcomes</h2>
+              <span class="mgx-note" id="mg-outcomes-note"></span>
+            </div>
+            <div id="mg-outcomes"></div>
+            <h3 class="mgx-subhead" id="mg-reasons-title">Why visits were not completed</h3>
+            <div id="mg-reasons"></div>
+          </div>
+          <div class="mgx-card">
+            <div class="mgx-card-head">
+              <h2 id="mg-contracts-title">Standing contracts</h2>
+              <span class="mgx-note" id="mg-contracts-note"></span>
+            </div>
+            <div id="mg-contracts"></div>
+          </div>
+        </section>
+
+        <!-- Row 4: the working day owns the full width. -->
+        <section class="mgx-section">
+          <div class="mgx-card">
+            <div class="mgx-card-head">
+              <h2 id="mg-today-title">Today</h2>
+              <span class="mgx-note" id="mg-today-note"></span>
+            </div>
+            <div class="mgx-today-wrap">
+              <div id="mg-today"></div>
+              <div class="mgx-today-side">
+                <h3 class="mgx-subhead" id="mg-hours-title"></h3>
+                <div id="mg-hours"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p class="mg-insights-loading" id="mg-insights-loading" hidden></p>
+
+      <details class="mgx-rules" id="mg-rules-wrap">
+        <summary id="mg-rules-title" data-i18n="howCounted">How these figures are counted</summary>
+        <dl class="mgx-kv" id="mg-rules"></dl>
+      </details>
+
+      <p class="mgx-foot" id="mg-foot"></p>
+    </div>
+  </section>
+
+  <section class="page" id="page-leads" hidden>
+    <div class="wrap">
+      <div class="pagehead">
+        <div>
+          <p class="eyebrow" data-i18n="navLeads">Leads</p>
+          <h1 class="h1" id="leads-title">WhatsApp leads</h1>
+          <p class="lede" id="leads-intro">Incoming and outgoing WhatsApp numbers from Green API.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="leads-add" type="button">Add lead</button>
+          <button class="btn btn-secondary" id="leads-refresh" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <label class="field"><span id="leads-search-label">Search</span><input id="leads-search" type="search" placeholder="Name, phone, message"></label>
+        <label class="field"><span id="leads-from-label">From</span><input id="leads-from" type="date"></label>
+        <label class="field"><span id="leads-to-label">To</span><input id="leads-to" type="date"></label>
+        <label class="field"><span id="leads-status-label">Status</span>
+          <select id="leads-status">
+            <option value="">All</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Potential">Potential</option>
+            <option value="Follow Up">Follow Up</option>
+            <option value="Lost">Lost</option>
+            <option value="Booked">Booked</option>
+            <option value="Existing Customer">Existing Customer</option>
+          </select>
+        </label>
+        <label class="field"><span id="leads-direction-label">Direction</span>
+          <select id="leads-direction">
+            <option value="">All</option>
+            <option value="Incoming">Incoming</option>
+            <option value="Outgoing">Outgoing</option>
+          </select>
+        </label>
+        <label class="field"><span id="leads-sort-label">Order</span>
+          <select id="leads-sort">
+            <option value="no" data-i18n="leadSortNo">By number</option>
+            <option value="whatsapp" data-i18n="leadSortWhatsapp">By latest message</option>
+          </select>
+        </label>
+        <label class="field"><span id="leads-fromno-label">Start from number</span><input id="leads-fromno" type="number" min="1" step="1" placeholder="1"></label>
+        <div class="field field-actions">
+          <button class="btn btn-ghost" id="leads-reset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <!-- Stop marker: each employee saves where she stopped calling, so the
+           next day she jumps straight back to that number. -->
+      <div class="lead-stop" id="leads-stop" hidden>
+        <label class="lead-stop-emp"><span id="leads-stop-emp-label">Employee</span>
+          <select id="leads-stop-emp"></select>
+        </label>
+        <p class="lead-stop-text" id="leads-stop-text"></p>
+        <div class="lead-stop-actions">
+          <button class="btn btn-primary btn-tiny" id="leads-stop-go" type="button" data-i18n="goToStop">Go to my stop</button>
+          <button class="btn btn-ghost btn-tiny" id="leads-stop-clear" type="button" data-i18n="clearStop">Clear</button>
+        </div>
+      </div>
+
+      <div class="lead-unnumbered" id="leads-unnumbered" hidden></div>
+
+      <div class="ops-kpis" id="leads-kpis"></div>
+      <div class="tablewrap">
+        <table class="table">
+          <thead><tr id="leads-head-row"></tr></thead>
+          <tbody id="leads-body"></tbody>
+        </table>
+      </div>
+      <div class="listfoot">
+        <p class="tablefoot" id="leads-foot"></p>
+        <button class="btn btn-secondary" id="leads-more" type="button" hidden data-i18n="loadMore">Load more</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANNUAL CONTRACTS -->
+  <section class="page" id="page-contracts" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="contractsEyebrow">Recurring customer service</p>
+      <h1 class="h1" data-i18n="contractsTitle">Annual contracts</h1>
+      <p class="lede" data-i18n="contractsIntro">Create a contract once and automatically schedule visits every one, two or three months.</p>
+
+      <div class="ops-columns contract-columns">
+        <div class="card form-card">
+          <h2 class="card-title" data-i18n="addContract">Add annual contract</h2>
+          <div class="field">
+            <label for="ct-search" data-i18n="customer">Customer</label>
+            <div class="picker" id="ct-picker">
+              <input id="ct-search" type="text" autocomplete="off" data-i18n-placeholder="searchCustomerPlaceholder" placeholder="Search by name or phone">
+              <div class="picker-list" id="ct-results" hidden></div>
+            </div>
+            <div class="picked" id="ct-picked" hidden>
+              <div class="picked-body"><strong id="ct-picked-name"></strong><span id="ct-picked-meta" class="mono"></span></div>
+              <button class="btn btn-tiny btn-ghost" id="ct-change" data-i18n="change">Change</button>
+            </div>
+          </div>
+          <div class="field"><label data-i18n="service">Service</label><div id="ct-service" class="service-checks" role="group" aria-label="Services"></div><small class="field-help" data-i18n="multiServiceHint">Choose one or more services.</small></div>
+          <div class="row">
+            <div class="field"><label for="ct-start" data-i18n="contractStart">Contract start</label><input id="ct-start" type="date"></div>
+            <div class="field"><label for="ct-end" data-i18n="contractEnd">Contract end</label><input id="ct-end" type="date"></div>
+          </div>
+          <div class="field"><label for="ct-frequency" data-i18n="visitFrequency">Visit frequency</label><select id="ct-frequency"><option value="1" data-i18n="everyMonth">Every month</option><option value="2" data-i18n="everyTwoMonths">Every two months</option><option value="3" data-i18n="everyThreeMonths">Every three months</option><option value="4" data-i18n="everyFourMonths">Every four months</option><option value="6" data-i18n="everySixMonths">Every six months</option></select><p class="hint" data-i18n="contractRescheduleHint">Each visit's date can be moved earlier or later from the appointment itself.</p></div>
+          <div class="row">
+            <div class="field"><label for="ct-start-time" data-i18n="start">Start</label><input id="ct-start-time" type="time" step="900" value="09:00"></div>
+            <div class="field"><label for="ct-end-time" data-i18n="end">End</label><input id="ct-end-time" type="time" step="900" value="10:00"></div>
+          </div>
+          <div class="field"><label for="ct-tech"><span data-i18n="crewVehicle">Technician / vehicle</span> <span class="hint" data-i18n="optional">optional</span></label><select id="ct-tech"></select><p class="hint" data-i18n="contractTechHint">You can assign or change the technician on each visit later.</p></div>
+          <div class="row">
+            <div class="field"><label for="ct-price" data-i18n="pricePerVisit">Price per visit</label><input id="ct-price" type="number" min="0" step="0.001" placeholder="0"></div>
+            <div class="field"><label for="ct-payment" data-i18n="paymentStatus">Payment status</label><select id="ct-payment"></select></div>
+          </div>
+          <div class="field"><label for="ct-notes" data-i18n="notes">Notes</label><textarea id="ct-notes" rows="3"></textarea></div>
+          <div class="portal-note" data-i18n="contractScheduleNote">Future appointments are created automatically. Conflicting dates are listed so you can reschedule them manually.</div>
+          <div class="actions"><button class="btn btn-primary" id="ct-save" data-i18n="saveContract">Save contract and schedule visits</button><button class="btn btn-ghost" id="ct-clear" data-i18n="clear">Clear</button></div>
+        </div>
+
+        <div>
+          <div class="filters">
+            <div class="field field-grow"><label for="contracts-search" data-i18n="search">Search</label><input id="contracts-search" type="search" data-i18n-placeholder="contractsSearchPlaceholder" placeholder="Customer or contract ID"></div>
+            <div class="field"><label for="contracts-status" data-i18n="status">Status</label><select id="contracts-status"></select></div>
+            <div class="field field-actions"><button class="btn btn-primary" id="contracts-apply" data-i18n="apply">Apply</button></div>
+          </div>
+          <div class="ops-kpis" id="contracts-kpis"></div>
+          <div class="tablewrap"><table class="table"><thead><tr>
+            <th data-i18n="customer">Customer</th><th data-i18n="contractPeriod">Period</th><th data-i18n="visitFrequency">Frequency</th>
+            <th data-i18n="nextVisit">Next visit</th><th data-i18n="status">Status</th><th></th>
+          </tr></thead><tbody id="contracts-body"><tr><td colspan="6" class="empty" data-i18n="loading">Loading...</td></tr></tbody></table></div>
+          <button class="btn btn-secondary" id="contracts-more" type="button" hidden data-i18n="loadMore">Load more</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section class="page" id="page-customers" hidden>
+    <div class="wrap">
+      <div class="pagehead">
+        <div>
+          <p class="eyebrow" data-i18n="customerProfilesEyebrow">Customer records</p>
+          <h1 class="h1" data-i18n="customersTitle">Customers</h1>
+          <p class="lede" data-i18n="customersIntro">Search for a customer and open one profile containing appointments, reports, follow-ups and call recordings.</p>
+        </div>
+        <button class="btn btn-primary" data-goto="add-customer" data-i18n="addCustomerTitle">Add customer</button>
+      </div>
+
+      <div class="filters">
+        <div class="field field-grow">
+          <label for="customers-search" data-i18n="search">Search</label>
+          <input id="customers-search" type="search" autocomplete="off" data-i18n-placeholder="searchCustomerPlaceholder" placeholder="Search by name, phone or area">
+        </div>
+        <div class="field"><label for="customers-from" data-i18n="customerCreatedFrom">Registered from</label><input id="customers-from" type="date"></div>
+        <div class="field"><label for="customers-to" data-i18n="customerCreatedTo">Registered to</label><input id="customers-to" type="date"></div>
+        <div class="field is-hidden"><label for="customers-area" data-i18n="area">Area</label><select id="customers-area"><option value="" data-i18n="all">All</option></select></div>
+        <div class="field"><label for="customers-type" data-i18n="customerTypeFilter">Customer type</label><select id="customers-type"><option value="" data-i18n="all">All</option></select></div>
+        <div class="field"><label for="customers-contact" data-i18n="contactStatusFilter">Contact status</label><select id="customers-contact"><option value="" data-i18n="all">All</option></select></div>
+        <div class="field"><label for="customers-payment" data-i18n="customerPaymentFilter">Payment</label><select id="customers-payment"><option value="" data-i18n="all">All</option><option value="Paid" data-i18n="paymentFullyPaid">Fully paid</option><option value="Outstanding" data-i18n="paymentOutstanding">Outstanding</option><option value="No dues" data-i18n="paymentNoDues">No dues</option><option value="No appointments" data-i18n="paymentNoAppointments">No appointments</option></select></div>
+        <button class="btn btn-primary" id="customers-refresh" data-i18n="search">Search</button>
+        <button class="btn btn-ghost" id="customers-reset" data-i18n="reset">Reset</button>
+      </div>
+
+      <div class="ops-kpis" id="customers-kpis"></div>
+
+      <div class="tablewrap">
+        <table class="table">
+          <thead><tr>
+            <th data-i18n="customerName">Customer name</th><th data-i18n="phone">Phone</th>
+            <th data-i18n="area">Area</th><th data-i18n="customerType">Customer type</th><th data-i18n="contactStatus">Contact status</th><th data-i18n="registrationDate">Registered</th><th data-i18n="appointmentsTitle">Appointments</th><th data-i18n="paymentStatus">Payment</th><th data-i18n="address">Address</th><th></th>
+          </tr></thead>
+          <tbody id="customers-body"></tbody>
+        </table>
+      </div>
+      <div class="listfoot">
+        <p class="tablefoot" id="customers-foot"></p>
+        <button class="btn btn-secondary" id="customers-more" type="button" hidden data-i18n="loadMore">Load more</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD CUSTOMER -->
+  <section class="page" id="page-add-customer" hidden>
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow" data-i18n="customerEyebrow">Customer records</p>
+      <h1 class="h1" data-i18n="addCustomerTitle">Add customer</h1>
+      <p class="lede" data-i18n="addCustomerIntro">Name and phone are enough to save. The remaining details help the crew reach the customer quickly.</p>
+
+      <div class="card form-card">
+        <div class="field">
+          <label for="cu-name" data-i18n="customerName">Customer name</label>
+          <input id="cu-name" type="text" autocomplete="off" placeholder="Mohamed Abdelrahman" data-i18n-placeholder="customerNamePlaceholder">
+        </div>
+
+        <div class="field">
+          <label for="cu-phone" data-i18n="phone">Phone</label>
+          <div class="phone-input" dir="ltr">
+            <select id="cu-phone-code" class="phone-code" aria-label="Country code"></select>
+            <input id="cu-phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="36001234" aria-describedby="cu-phone-help">
+          </div>
+          <small class="field-help" id="cu-phone-help" data-i18n="phoneIntlHint">Pick the country code, then type the number without the code.</small>
+        </div>
+
+        <div class="field">
+          <label for="cu-phone-secondary"><span data-i18n="secondaryPhone">Second phone</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <div class="phone-input" dir="ltr">
+            <select id="cu-phone-secondary-code" class="phone-code" aria-label="Country code"></select>
+            <input id="cu-phone-secondary" type="tel" inputmode="numeric" autocomplete="off" placeholder="39001234" aria-describedby="cu-phone-secondary-help">
+          </div>
+          <small class="field-help" id="cu-phone-secondary-help">Same customer profile can be found using either number.</small>
+        </div>
+
+        <div class="field is-hidden">
+          <label for="cu-governorate" data-i18n="governorate">Governorate</label>
+          <select id="cu-governorate"></select>
+        </div>
+
+        <div class="field is-hidden">
+          <label for="cu-area" data-i18n="area">Area</label>
+          <select id="cu-area"></select>
+        </div>
+
+        <div class="field address-editor">
+          <label><span data-i18n="addressPrimary">Primary address</span></label>
+          <div class="address-grid">
+            <div class="field"><label for="cu-apartment" data-i18n="apartment">Apartment</label><input id="cu-apartment" type="text" autocomplete="off"></div>
+            <div class="field"><label for="cu-building" data-i18n="building">Building</label><input id="cu-building" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu-road" data-i18n="road">Road</label><input id="cu-road" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu-block" data-i18n="block">Block</label><input id="cu-block" type="text" autocomplete="off" inputmode="numeric"></div>
+          </div>
+          <label for="cu-primary-maps"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-primary-maps" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+        </div>
+
+        <div class="field address-editor">
+          <label for="cu-secondary-address"><span data-i18n="secondaryAddress">Second address</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-secondary-address" type="hidden">
+          <div class="address-grid">
+            <div class="field"><label for="cu2-apartment" data-i18n="apartment">Apartment</label><input id="cu2-apartment" type="text" autocomplete="off"></div>
+            <div class="field"><label for="cu2-building" data-i18n="building">Building</label><input id="cu2-building" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu2-road" data-i18n="road">Road</label><input id="cu2-road" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu2-block" data-i18n="block">Block</label><input id="cu2-block" type="text" autocomplete="off" inputmode="numeric"></div>
+          </div>
+          <label for="cu-secondary-maps"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-secondary-maps" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+        </div>
+
+        <div class="field address-editor">
+          <label for="cu-address-3"><span data-i18n="addressThird">Third address</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-address-3" type="hidden">
+          <div class="address-grid">
+            <div class="field"><label for="cu3-apartment" data-i18n="apartment">Apartment</label><input id="cu3-apartment" type="text" autocomplete="off"></div>
+            <div class="field"><label for="cu3-building" data-i18n="building">Building</label><input id="cu3-building" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu3-road" data-i18n="road">Road</label><input id="cu3-road" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu3-block" data-i18n="block">Block</label><input id="cu3-block" type="text" autocomplete="off" inputmode="numeric"></div>
+          </div>
+          <label for="cu-maps-3"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-maps-3" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+        </div>
+
+        <div class="field address-editor">
+          <label for="cu-address-4"><span data-i18n="addressFourth">Fourth address</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-address-4" type="hidden">
+          <div class="address-grid">
+            <div class="field"><label for="cu4-apartment" data-i18n="apartment">Apartment</label><input id="cu4-apartment" type="text" autocomplete="off"></div>
+            <div class="field"><label for="cu4-building" data-i18n="building">Building</label><input id="cu4-building" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu4-road" data-i18n="road">Road</label><input id="cu4-road" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu4-block" data-i18n="block">Block</label><input id="cu4-block" type="text" autocomplete="off" inputmode="numeric"></div>
+          </div>
+          <label for="cu-maps-4"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-maps-4" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+        </div>
+
+        <div class="field address-editor">
+          <label for="cu-address-5"><span data-i18n="addressFifth">Fifth address</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-address-5" type="hidden">
+          <div class="address-grid">
+            <div class="field"><label for="cu5-apartment" data-i18n="apartment">Apartment</label><input id="cu5-apartment" type="text" autocomplete="off"></div>
+            <div class="field"><label for="cu5-building" data-i18n="building">Building</label><input id="cu5-building" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu5-road" data-i18n="road">Road</label><input id="cu5-road" type="text" autocomplete="off" inputmode="numeric"></div>
+            <div class="field"><label for="cu5-block" data-i18n="block">Block</label><input id="cu5-block" type="text" autocomplete="off" inputmode="numeric"></div>
+          </div>
+          <label for="cu-maps-5"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-maps-5" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+        </div>
+
+        <div class="field">
+          <label for="cu-source" data-i18n="leadSource">Lead source</label>
+          <select id="cu-source"></select>
+        </div>
+
+        <div class="field">
+          <label for="cu-contact" data-i18n="contactStatus">Contact status</label>
+          <select id="cu-contact"></select>
+        </div>
+
+        <div class="field">
+          <label for="cu-call-link"><span data-i18n="callRecordingLink">Call recording link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="cu-call-link" type="url" autocomplete="off" placeholder="https://drive.google.com/...">
+        </div>
+
+        <div class="field">
+          <label for="cu-notes" data-i18n="notes">Notes</label>
+          <textarea id="cu-notes" rows="3" placeholder="Gate code, floor, best time to call..." data-i18n-placeholder="customerNotesPlaceholder"></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="cu-save" data-i18n="saveCustomer">Save customer</button>
+          <button class="btn btn-ghost" id="cu-clear" data-i18n="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK APPOINTMENT -->
+  <section class="page" id="page-book" hidden>
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow" data-i18n="bookingEyebrow">Schedule a visit</p>
+      <h1 class="h1" data-i18n="bookTitle">Book appointment</h1>
+      <p class="lede" data-i18n="bookIntro">Choose the customer, service, time and crew. Availability is checked before saving.</p>
+
+      <div class="card form-card">
+        <div class="field">
+          <label for="bk-search" data-i18n="customer">Customer</label>
+          <div class="picker" id="bk-picker">
+            <input id="bk-search" type="text" autocomplete="off" placeholder="Search by name, phone or area" data-i18n-placeholder="searchCustomerPlaceholder">
+            <div class="picker-list" id="bk-results" hidden></div>
+          </div>
+          <div class="picked" id="bk-picked" hidden>
+            <div class="picked-body">
+              <strong id="bk-picked-name"></strong>
+              <span id="bk-picked-meta" class="mono"></span>
+            </div>
+            <button class="btn btn-tiny btn-ghost" id="bk-change" data-i18n="change">Change</button>
+          </div>
+        </div>
+
+        <div class="field" id="bk-address" hidden>
+          <label for="bk-address-choice" data-i18n="customerAddressDetails">Address</label>
+          <select id="bk-address-choice" style="margin-bottom:10px"></select>
+          <p class="addr-saved" id="bk-address-saved" hidden></p>
+          <div id="bk-address-new" hidden>
+            <div class="address-grid">
+              <div class="field"><label for="bk-building" data-i18n="building">Building</label><input id="bk-building" type="text" autocomplete="off" inputmode="numeric" placeholder="1660"></div>
+              <div class="field"><label for="bk-road" data-i18n="road">Road</label><input id="bk-road" type="text" autocomplete="off" inputmode="numeric" placeholder="3352"></div>
+              <div class="field"><label for="bk-block" data-i18n="block">Block</label><input id="bk-block" type="text" autocomplete="off" inputmode="numeric" placeholder="633"></div>
+              <div class="field"><label for="bk-apartment" data-i18n="apartment">Apartment</label><input id="bk-apartment" type="text" autocomplete="off" placeholder="1"></div>
+            </div>
+            <div class="field">
+              <label for="bk-free" id="bk-address-free-label">Or write the address as free text</label>
+              <input id="bk-free" type="text" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="bk-maps"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="mapsOptional">optional - created from the address when left blank</span></label>
+              <input id="bk-maps" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+            </div>
+            <p class="field-help" id="bk-address-save-note"></p>
+          </div>
+
+          <label class="check check-inline"><input type="checkbox" id="bk-second-address-on"><span data-i18n="secondVisitAddressToggle">This visit covers a second address</span></label>
+          <div class="field" id="bk-second-address-box" hidden>
+            <label for="bk-second-address-choice" data-i18n="secondVisitAddress">Second visit address</label>
+            <select id="bk-second-address-choice" style="margin-bottom:10px"></select>
+            <p class="addr-saved" id="bk-second-address-saved" hidden></p>
+            <div id="bk-second-address-new" hidden>
+              <div class="address-grid">
+                <div class="field"><label for="bk-second-building" data-i18n="building">Building</label><input id="bk-second-building" type="text" autocomplete="off" inputmode="numeric" placeholder="1660"></div>
+                <div class="field"><label for="bk-second-road" data-i18n="road">Road</label><input id="bk-second-road" type="text" autocomplete="off" inputmode="numeric" placeholder="3352"></div>
+                <div class="field"><label for="bk-second-block" data-i18n="block">Block</label><input id="bk-second-block" type="text" autocomplete="off" inputmode="numeric" placeholder="633"></div>
+                <div class="field"><label for="bk-second-apartment" data-i18n="apartment">Apartment</label><input id="bk-second-apartment" type="text" autocomplete="off" placeholder="1"></div>
+              </div>
+              <div class="field">
+                <label for="bk-second-free" id="bk-second-free-label">Or write the address as free text</label>
+                <input id="bk-second-free" type="text" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="bk-second-maps"><span data-i18n="mapsLink">Google Maps link</span> <span class="hint" data-i18n="mapsOptional">optional</span></label>
+                <input id="bk-second-maps" type="url" autocomplete="off" placeholder="https://maps.google.com/...">
+              </div>
+              <p class="field-help" id="bk-second-save-note"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bk-employee" data-i18n="bookingEmployee">Booking employee</label>
+          <select id="bk-employee" multiple size="3"></select>
+          <small class="field-help" data-i18n="multiEmployeeHint">Hold Ctrl (or ⌘) to choose more than one.</small>
+        </div>
+
+        <div class="field">
+          <label for="bk-source"><span data-i18n="leadSource">Lead source</span> <span class="hint" data-i18n="bookingSourceHint">where the customer came from — defaults to their profile, change if needed</span></label>
+          <select id="bk-source"></select>
+        </div>
+
+        <div class="field">
+          <label for="bk-visit-type" data-i18n="visitType">Visit type</label>
+          <select id="bk-visit-type">
+            <option value="Appointment" data-i18n="visitTypeAppointment">Normal appointment</option>
+            <option value="Inspection" data-i18n="visitTypeInspection">Inspection</option>
+            <option value="Complaint" data-i18n="visitTypeComplaint">Complaint</option>
+          </select>
+          <small class="field-help" data-i18n="visitTypeHint">Choose the purpose of this visit.</small>
+        </div>
+
+        <div class="field">
+          <label data-i18n="service">Service</label>
+          <div id="bk-service" class="service-checks" role="group" aria-label="Services"></div>
+          <small class="field-help" data-i18n="multiServiceHint">Choose one or more services.</small>
+        </div>
+
+        <div class="field">
+          <label for="bk-date" data-i18n="date">Date</label>
+          <input id="bk-date" type="date">
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="bk-start" data-i18n="start">Start</label>
+            <input id="bk-start" type="time" step="900" value="09:00">
+          </div>
+          <div class="field">
+            <label for="bk-end" data-i18n="end">End</label>
+            <input id="bk-end" type="time" step="900" value="10:00">
+          </div>
+        </div>
+        <label class="check check-inline"><input type="checkbox" id="bk-no-time"><span data-i18n="bookWithoutTime">Book the day only — set the time later</span></label>
+
+        <div class="field">
+          <label for="bk-tech" data-i18n="crewVehicle">Technician / vehicle</label>
+          <select id="bk-tech"></select>
+        </div>
+
+        <div class="availability" id="bk-availability" hidden></div>
+
+        <div class="field">
+          <label for="bk-price"><span data-i18n="preliminaryPrice">Preliminary price</span> <span class="hint" id="bk-currency"></span></label>
+          <input id="bk-price" type="number" min="0" step="1" placeholder="0">
+          <small class="field-help" data-i18n="preliminaryPriceHint">An estimate only. The visit report is the money reference.</small>
+        </div>
+
+        <div class="field">
+          <label for="bk-call-link"><span data-i18n="callRecordingLink">Call recording link</span> <span class="hint" data-i18n="optional">optional</span></label>
+          <input id="bk-call-link" type="url" autocomplete="off" placeholder="https://drive.google.com/...">
+        </div>
+
+        <div class="field">
+          <label for="bk-notes" data-i18n="notes">Notes</label>
+          <textarea id="bk-notes" rows="3" placeholder="What the customer described on the phone..." data-i18n-placeholder="bookingNotesPlaceholder"></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="bk-save" data-i18n="bookAppointment">Book appointment</button>
+          <button class="btn btn-ghost" id="bk-clear" data-i18n="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPOINTMENTS -->
+  <section class="page" id="page-appointments" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="appointmentsEyebrow">Search and update</p>
+      <h1 class="h1" data-i18n="appointmentsTitle">Appointments</h1>
+
+      <div class="filters">
+        <div class="field"><label for="ap-from" data-i18n="from">From</label><input id="ap-from" type="date"></div>
+        <div class="field"><label for="ap-to" data-i18n="to">To</label><input id="ap-to" type="date"></div>
+        <div class="field"><label for="ap-tech" data-i18n="crew">Crew</label><select id="ap-tech"></select></div>
+        <div class="field"><label for="ap-status" data-i18n="status">Status</label><select id="ap-status"></select></div>
+        <div class="field field-grow"><label for="ap-q" data-i18n="search">Search</label><input id="ap-q" type="search" placeholder="Name, phone, ID, service" data-i18n-placeholder="appointmentSearchPlaceholder"></div>
+        <div class="field field-actions">
+          <label class="check check-inline"><input type="checkbox" id="ap-no-time"><span data-i18n="noTimeOnly">Needs a time</span></label>
+          <button class="btn btn-secondary" id="ap-sort" type="button" data-i18n="sortNewestFirst">Newest first</button>
+          <button class="btn btn-primary" id="ap-apply" data-i18n="apply">Apply</button>
+          <button class="btn btn-ghost" id="ap-reset" data-i18n="reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table class="table" id="ap-table">
+          <thead><tr>
+            <th>#</th><th data-i18n="id">ID</th><th data-i18n="date">Date</th><th data-i18n="time">Time</th><th data-i18n="customer">Customer</th><th data-i18n="block">Block</th>
+            <th data-i18n="service">Service</th><th data-i18n="visitType">Visit type</th><th data-i18n="crew">Crew</th><th class="num" data-i18n="preliminaryPrice">Preliminary price</th><th class="num" data-i18n="finalPrice">Final price</th>
+            <th data-i18n="payment">Payment</th><th data-i18n="status">Status</th><th></th>
+          </tr></thead>
+          <tbody id="ap-body"></tbody>
+        </table>
+      </div>
+      <div class="tablefoot" id="ap-foot"></div>
+      <button class="btn btn-secondary" id="ap-more" type="button" hidden data-i18n="loadMore">Load more</button>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="page page-flush" id="page-calendar" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="calendarEyebrow">Dispatch board</p>
+      <h1 class="h1" data-i18n="calendarTitle">Calendar</h1>
+    </div>
+
+    <div class="boardbar">
+      <div class="seg" role="group" data-i18n-aria="view" aria-label="View">
+        <button class="seg-btn is-on" data-view="day" data-i18n="day">Day</button>
+        <button class="seg-btn" data-view="week" data-i18n="week">Week</button>
+      </div>
+
+      <div class="stepper">
+        <button class="step" id="cal-prev" data-i18n-aria="previous" aria-label="Previous">&#8249;</button>
+        <button class="step step-today" id="cal-today" data-i18n="today">Today</button>
+        <button class="step" id="cal-next" data-i18n-aria="next" aria-label="Next">&#8250;</button>
+      </div>
+
+      <div class="boardbar-date" id="cal-label">-</div>
+      <input id="cal-date" type="date" class="boardbar-input">
+      <select id="cal-tech" class="boardbar-input" data-i18n-aria="crewFilter" aria-label="Crew filter"></select>
+    </div>
+
+    <div class="legend" id="cal-legend"></div>
+    <div class="board-pad"><div class="board-outer"><div class="board" id="board"></div></div></div>
+  </section>
+
+  <!-- VISIT REPORT -->
+  <section class="page" id="page-report" hidden>
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow" data-i18n="reportEyebrow">After the visit</p>
+      <h1 class="h1" data-i18n="visitReportTitle">Visit report</h1>
+      <p class="lede" data-i18n="reportIntro">Record the result, payment and notes. The CRM can create the follow-up automatically.</p>
+
+      <div class="card form-card">
+        <div class="field"><label for="vr-appt" data-i18n="appointment">Appointment</label><select id="vr-appt"></select></div>
+        <div class="apptcard" id="vr-appt-card" hidden></div>
+
+        <div class="field"><label for="vr-status" data-i18n="whatHappened">What happened</label><select id="vr-status"></select><p class="hint" data-i18n="visitStatusHint">Completed = the service was fully done. Not completed = anything else (customer not available, postponed, or work unfinished).</p></div>
+
+        <div class="field" id="vr-reason-field" hidden><label for="vr-reason" data-i18n="notCompletedReason">Reason not completed</label><select id="vr-reason"></select><p class="hint" data-i18n="notCompletedReasonHint">Optional, but it is the only way the manager screen can tell you why visits are being missed.</p></div>
+
+        <div class="row">
+          <div class="field"><label for="vr-done" data-i18n="serviceCompleted">Service completed</label><select id="vr-done"></select></div>
+          <div class="field"><label for="vr-paid" data-i18n="paymentReceived">Payment received</label><select id="vr-paid"></select></div>
+        </div>
+
+        <div class="row">
+          <div class="field"><label for="vr-collected" data-i18n="collectedAmount">Collected amount</label><input id="vr-collected" type="number" min="0" step="0.001" placeholder="0"></div>
+          <div class="field"><label for="vr-payment-method" data-i18n="paymentMethod">Payment method</label><select id="vr-payment-method"></select></div>
+        </div>
+
+        <div class="field">
+          <label for="vr-warranty" data-i18n="warranty">Warranty</label>
+          <select id="vr-warranty">
+            <option value="" data-i18n="warrantyNone">No warranty</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="vr-notes" data-i18n="technicianNotes">Technician notes</label>
+          <textarea id="vr-notes" rows="4" placeholder="What was done, what was found, what the customer said..." data-i18n-placeholder="reportNotesPlaceholder"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="vr-photo" data-i18n="photoDocument">Photo or document</label>
+          <div class="upload">
+            <input id="vr-photo" type="url" placeholder="Paste a Drive link, or upload" data-i18n-placeholder="pasteOrUpload">
+            <label class="btn btn-ghost btn-file"><span data-i18n="upload">Upload</span><input type="file" id="vr-photo-file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.mp4,.mov,.webm,.m4v,.avi,.doc,.docx,.xls,.xlsx,image/*,video/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
+          </div>
+          <div class="upload-status" id="vr-photo-status"></div>
+        </div>
+
+        <div class="field">
+          <label for="vr-voice" data-i18n="voiceNote">Voice note</label>
+          <div class="upload">
+            <input id="vr-voice" type="url" placeholder="Paste a Drive link, or upload" data-i18n-placeholder="pasteOrUpload">
+            <label class="btn btn-ghost btn-file"><span data-i18n="upload">Upload</span><input type="file" id="vr-voice-file" accept=".m4a,.mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg,audio/mp4" multiple hidden></label>
+          </div>
+          <div class="upload-status" id="vr-voice-status"></div>
+        </div>
+
+        <div class="followup-box">
+          <label class="check"><input type="checkbox" id="vr-fu" checked><span data-i18n="raiseFollowUp">Create a follow-up task</span></label>
+          <p class="hint" id="vr-fu-rule"></p>
+          <div class="row" id="vr-fu-fields">
+            <div class="field"><label for="vr-fu-days"><span data-i18n="followUpAfterDays">Follow up after (days)</span> <span class="hint" data-i18n="optional">optional</span></label><input id="vr-fu-days" type="number" min="1" max="365" step="1" inputmode="numeric" placeholder="15"></div>
+            <div class="field"><label for="vr-fu-reason"><span data-i18n="reason">Reason</span> <span class="hint" data-i18n="optional">optional</span></label><input id="vr-fu-reason" type="text" placeholder="Leave blank to use the automatic rule" data-i18n-placeholder="followUpReasonPlaceholder"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="vr-save" data-i18n="saveReport">Save report</button>
+          <button class="btn btn-ghost" id="vr-clear" data-i18n="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL VISIT REPORTS -->
+  <section class="page" id="page-reports" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="allReportsEyebrow">Completed field records</p>
+      <h1 class="h1" data-i18n="allReportsTitle">Visit reports</h1>
+      <p class="lede" data-i18n="allReportsIntro">Review every report submitted by the field team without opening the spreadsheet.</p>
+
+      <div class="filters">
+        <div class="field field-grow"><label for="reports-search" data-i18n="search">Search</label><input id="reports-search" type="search" data-i18n-placeholder="reportsSearchPlaceholder" placeholder="Customer, phone, report or appointment ID"></div>
+        <div class="field"><label for="reports-tech" data-i18n="technician">Technician</label><select id="reports-tech"></select></div>
+        <div class="field"><label for="reports-status" data-i18n="whatHappened">Visit result</label><select id="reports-status"></select></div>
+        <div class="field"><label for="reports-from" data-i18n="from">From</label><input id="reports-from" type="date"></div>
+        <div class="field"><label for="reports-to" data-i18n="to">To</label><input id="reports-to" type="date"></div>
+        <div class="field field-actions"><button class="btn btn-primary" id="reports-apply" data-i18n="apply">Apply</button><button class="btn btn-ghost" id="reports-reset" data-i18n="reset">Reset</button></div>
+      </div>
+
+      <div class="ops-kpis" id="reports-kpis"></div>
+      <div class="tablewrap">
+        <table class="table">
+          <thead><tr>
+            <th data-i18n="date">Date</th><th data-i18n="id">Report</th><th data-i18n="customer">Customer</th><th data-i18n="block">Block</th>
+            <th data-i18n="technician">Technician</th><th data-i18n="whatHappened">Result</th>
+            <th data-i18n="payment">Payment</th><th data-i18n="paymentMethod">Payment method</th><th data-i18n="collectedAmount">Collected</th><th></th>
+          </tr></thead>
+          <tbody id="reports-body"><tr><td colspan="10" class="empty" data-i18n="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="tablefoot" id="reports-foot"></p>
+      <button class="btn btn-secondary" id="reports-more" type="button" hidden data-i18n="loadMore">Load more</button>
+    </div>
+  </section>
+
+  <!-- FOLLOW-UPS -->
+  <section class="page" id="page-followups" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="followUpsEyebrow">Tasks that need action</p>
+      <h1 class="h1" data-i18n="followUpsTitle">Follow-ups</h1>
+
+      <div class="filters">
+        <div class="field">
+          <label for="fu-status" data-i18n="status">Status</label>
+          <select id="fu-status">
+            <option value="Pending" data-i18n="statusPending">Pending</option>
+            <option value="Completed" data-i18n="statusCompleted">Completed</option>
+            <option value="Cancelled" data-i18n="statusCancelled">Cancelled</option>
+            <option value="" data-i18n="all">All</option>
+          </select>
+        </div>
+        <div class="field"><label for="fu-from" data-i18n="fromDate">From date</label><input id="fu-from" type="date"></div>
+        <div class="field"><label for="fu-to" data-i18n="toDate">To date</label><input id="fu-to" type="date"></div>
+        <div class="field field-grow"><label for="fu-q" data-i18n="search">Search</label><input id="fu-q" type="search" placeholder="Name, phone, reason" data-i18n-placeholder="followUpSearchPlaceholder"></div>
+        <div class="field field-actions">
+          <label class="check check-inline"><input type="checkbox" id="fu-overdue"><span data-i18n="overdueOnly">Overdue only</span></label>
+          <button class="btn btn-ghost" id="fu-refresh" data-i18n="refresh">Refresh</button>
+        </div>
+      </div>
+
+      <!-- One-tap views: today's chase list and everything already late. -->
+      <div class="fu-quick" id="fu-quick">
+        <button class="btn btn-tiny btn-secondary" id="fu-quick-today" type="button">Today</button>
+        <button class="btn btn-tiny btn-secondary" id="fu-quick-overdue" type="button">Overdue</button>
+        <button class="btn btn-tiny btn-ghost" id="fu-quick-all" type="button">All</button>
+      </div>
+
+      <div class="fu-list" id="fu-list"></div>
+      <button class="btn btn-secondary" id="fu-more" type="button" hidden data-i18n="loadMore">Load more</button>
+    </div>
+  </section>
+
+
+  <!-- WARRANTIES -->
+  <section class="page" id="page-warranties" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="warrantiesEyebrow">Warranties ending soon</p>
+      <h1 class="h1" data-i18n="warrantiesTitle">Warranties</h1>
+      <p class="lede" data-i18n="warrantiesIntro">Every active warranty, soonest to expire first — so you can follow up the moment cover ends.</p>
+
+      <div class="filters">
+        <div class="field field-grow"><label for="wr-q" data-i18n="search">Search</label><input id="wr-q" type="search" placeholder="Name, phone, service" data-i18n-placeholder="warrantySearchPlaceholder"></div>
+        <div class="field field-actions">
+          <label class="check check-inline"><input type="checkbox" id="wr-expiring"><span data-i18n="warrantyExpiringOnly">Expiring / expired only</span></label>
+          <button class="btn btn-ghost" id="wr-refresh" data-i18n="refresh">Refresh</button>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table class="table"><thead><tr>
+          <th data-i18n="customer">Customer</th><th data-i18n="phone">Phone</th><th data-i18n="service">Service</th>
+          <th data-i18n="warrantyStart">Start</th><th data-i18n="warrantyExpiry">Expiry</th>
+          <th data-i18n="warranty">Warranty</th><th data-i18n="warrantyRemaining">Remaining</th><th></th>
+        </tr></thead><tbody id="warranties-body"></tbody></table>
+      </div>
+      <p class="tablefoot" id="warranties-foot"></p>
+      <button class="btn btn-secondary" id="warranties-more" type="button" hidden data-i18n="loadMore">Load more</button>
+    </div>
+  </section>
+
+
+  <!-- TECHNICIANS -->
+  <section class="page" id="page-technicians" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="fieldTeam">Field team</p>
+      <h1 class="h1" data-i18n="techniciansTitle">Technicians</h1>
+      <p class="lede" data-i18n="techniciansIntro">Each technician signs in with their registered Google email and sees only their own work.</p>
+      <div class="ops-grid" id="technicians-list"></div>
+    </div>
+  </section>
+
+  <!-- INVENTORY -->
+  <section class="page" id="page-inventory" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="stockControl">Stock control</p>
+      <h1 class="h1" data-i18n="inventoryTitle">Inventory</h1>
+      <div class="ops-columns">
+        <div class="card">
+          <h2 class="card-title" data-i18n="addInventoryItem">Add inventory item</h2>
+          <div class="field"><label for="inv-name" data-i18n="itemName">Item name</label><input id="inv-name" type="text" placeholder="Cockroach gel"></div>
+          <div class="row"><div class="field"><label for="inv-category" data-i18n="category">Category</label><select id="inv-category"></select></div><div class="field"><label for="inv-unit" data-i18n="unit">Unit</label><select id="inv-unit"></select></div></div>
+          <div class="row"><div class="field"><label for="inv-qty" data-i18n="openingQuantity">Opening quantity</label><input id="inv-qty" type="number" min="0" step="1" inputmode="numeric" data-integer></div><div class="field"><label for="inv-min" data-i18n="minimumLevel">Minimum level</label><input id="inv-min" type="number" min="0" step="1" inputmode="numeric" data-integer></div></div>
+          <div class="field"><label for="inv-notes" data-i18n="notesLabel">Notes</label><input id="inv-notes" type="text"></div>
+          <button class="btn btn-primary" id="inv-add" data-i18n="saveItem">Save item</button>
+        </div>
+        <div class="card">
+          <h2 class="card-title" data-i18n="issueStock">Issue stock to technician</h2>
+          <div class="field"><label for="issue-tech" data-i18n="technician">Technician</label><select id="issue-tech"></select></div>
+          <div class="field"><label for="issue-appt" data-i18n="appointmentOptional">Appointment - optional</label><select id="issue-appt"></select></div>
+          <div class="field"><label for="issue-item" data-i18n="inventoryItem">Inventory item</label><select id="issue-item"></select></div>
+          <div class="field"><label for="issue-qty" data-i18n="quantity">Quantity</label><input id="issue-qty" type="number" min="1" step="1" inputmode="numeric" data-integer></div>
+          <div class="field"><label for="issue-notes" data-i18n="notesLabel">Notes</label><input id="issue-notes" type="text"></div>
+          <button class="btn btn-primary" id="issue-save" data-i18n="issueStockButton">Issue and deduct from store</button>
+        </div>
+      </div>
+      <div class="ops-kpis" id="inventory-kpis"></div>
+      <h2 class="section-h2" data-i18n="storeStock">Store stock</h2>
+      <div class="tablewrap"><table class="table"><thead><tr><th data-i18n="itemName">Item</th><th data-i18n="category">Category</th><th data-i18n="quantity">Quantity</th><th data-i18n="minimumLevel">Minimum</th><th data-i18n="status">Status</th></tr></thead><tbody id="inventory-body"></tbody></table></div>
+      <h2 class="section-h2" data-i18n="technicianCustody">Technician custody</h2>
+      <div class="tablewrap"><table class="table"><thead><tr><th data-i18n="technician">Technician</th><th data-i18n="itemName">Item</th><th data-i18n="quantity">Quantity</th><th data-i18n="lastUpdated">Last updated</th></tr></thead><tbody id="custody-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section class="page" id="page-expenses" hidden>
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="dailyCosts">Daily costs</p>
+      <h1 class="h1" data-i18n="expensesTitle">Expenses</h1>
+      <div class="filters">
+        <div class="field"><label for="exp-from" data-i18n="from">From</label><input id="exp-from" type="date"></div>
+        <div class="field"><label for="exp-to" data-i18n="to">To</label><input id="exp-to" type="date"></div>
+        <div class="field"><label for="exp-tech" data-i18n="technician">Technician</label><select id="exp-tech"></select></div>
+        <div class="field"><label for="exp-status" data-i18n="status">Status</label><select id="exp-status"></select></div>
+        <div class="field field-actions"><button class="btn btn-primary" id="exp-load" data-i18n="apply">Apply</button></div>
+      </div>
+      <div class="ops-kpis"><div class="ops-kpi"><b id="expenses-total">0</b><span data-i18n="totalExpenses">Total expenses</span></div></div>
+      <div class="tablewrap"><table class="table"><thead><tr><th data-i18n="date">Date</th><th data-i18n="technician">Technician</th><th data-i18n="category">Category</th><th data-i18n="description">Description</th><th data-i18n="amount">Amount</th><th data-i18n="receipt">Receipt</th><th data-i18n="status">Status</th><th></th></tr></thead><tbody id="expenses-body"></tbody></table></div>
+      <button class="btn btn-secondary" id="exp-more" type="button" hidden data-i18n="loadMore">Load more</button>
+    </div>
+  </section>
+
+  <!-- ===================== Settings ===================== -->
+  <section class="page" id="page-settings" hidden>
+    <div class="wrap mg-gate-wrap" id="st-gate" hidden>
+      <div class="mg-gate">
+        <div class="mg-gate-icon" aria-hidden="true">&#128274;</div>
+        <h1 class="h1" id="st-gate-title">Settings</h1>
+        <p class="lede" id="st-gate-lede">This page is protected. Enter the manager code to open it.</p>
+        <form class="mg-gate-form" id="st-gate-form">
+          <input id="st-gate-input" type="password" inputmode="numeric" autocomplete="off"
+                 aria-label="Manager code" placeholder="&bull;&bull;&bull;&bull;">
+          <button class="btn btn-primary" id="st-gate-go" type="submit">Open</button>
+        </form>
+        <p class="mg-gate-error" id="st-gate-error" hidden></p>
+      </div>
+    </div>
+
+    <div class="wrap" id="st-body" hidden>
+      <div class="pagehead">
+        <div>
+          <p class="eyebrow" id="st-eyebrow">Settings</p>
+          <h1 class="h1" id="st-title">System lists</h1>
+          <p class="lede" id="st-lede"></p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" id="st-refresh" data-i18n="refresh">Refresh</button>
+        </div>
+      </div>
+
+      <div class="card st-code-card">
+        <h2 class="card-title" id="st-code-title">Manager code</h2>
+        <p class="hint" id="st-code-hint"></p>
+        <form class="st-code-form" id="st-code-form">
+          <input id="st-code-input" type="text" inputmode="numeric" autocomplete="off" maxlength="12">
+          <button class="btn btn-primary" id="st-code-save" type="submit">Save</button>
+        </form>
+      </div>
+
+      <div id="st-list"></div>
+      <p class="tablefoot" id="st-foot"></p>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <button class="modal-x" id="modal-back" data-i18n-aria="back" aria-label="Back" hidden>&#8594;</button>
+      <h2 id="modal-title"></h2>
+      <button class="modal-x" data-close="1" data-i18n-aria="close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>window.__CRM_INITIAL_BOOTSTRAP__ = <?!= initialBootstrapJson ?>;</script>
+<?!= include('Localization') ?>
+<?!= include('Script') ?>
+</body>
+</html>

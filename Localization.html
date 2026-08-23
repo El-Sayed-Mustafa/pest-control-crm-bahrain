@@ -1,0 +1,469 @@
+<script>
+/* ==========================================================================
+   SERVICE CRM - bilingual UI (English / Arabic)
+   ========================================================================== */
+
+const I18N = {
+  en: {
+    brandSubtitle: 'Field service workspace', signedInAs: 'Signed in as', sections: 'Sections',
+    navHome: 'Home', navCustomers: 'Customers', navLeads: 'Leads', navContracts: 'Contracts', navAddCustomer: 'Add customer', navBook: 'Book appointment',
+    navAppointments: 'Appointments', navCalendar: 'Calendar', navVisitReport: 'Add visit report', navAllReports: 'Visit reports', navFollowUps: 'Follow-ups',
+    homeEyebrow: 'Daily operations', homeTitle: 'What needs doing today',
+    homeIntro: 'Book visits, track crews, file reports and close follow-ups from one place.',
+    leadsEyebrow: 'WhatsApp pipeline', leadsTitle: 'WhatsApp leads',
+    leadsDesc: 'Review new WhatsApp contacts captured automatically from Green API.',
+    leadsIntro: 'Every new WhatsApp contact captured automatically from Green API appears here.',
+    leadsSearchPlaceholder: 'Name, phone or message', newLeads: 'new leads',
+    existingCustomers: 'existing customers', statusNewLead: 'New lead',
+    statusExistingCustomer: 'Existing customer', lastMessage: 'Last message',
+    lastContact: 'Last contact', messages: 'Messages', openWhatsApp: 'Open WhatsApp',
+    noLeads: 'No WhatsApp leads match these filters.',
+    contractsEyebrow: 'Recurring customer service', contractsTitle: 'Annual contracts',
+    contractsDesc: 'Schedule recurring customer visits every one, two, three, four or six months.',
+    contractsIntro: 'Create a contract once and automatically schedule visits every one, two, three, four or six months.',
+    addContract: 'Add annual contract', contractStart: 'Contract start', contractEnd: 'Contract end',
+    visitFrequency: 'Visit frequency', everyMonth: 'Every month', everyTwoMonths: 'Every two months', everyThreeMonths: 'Every three months', everyFourMonths: 'Every four months', everySixMonths: 'Every six months', contractRescheduleHint: "Each visit's date can be moved earlier or later from the appointment itself.",
+    contractTechHint: 'You can assign or change the technician on each visit later.', unassigned: 'Unassigned',
+    pricePerVisit: 'Price per visit', contractScheduleNote: 'Future appointments are created automatically. Conflicting dates are listed so you can reschedule them manually.',
+    saveContract: 'Save contract and schedule visits', contractsSearchPlaceholder: 'Customer or contract ID', contractPeriod: 'Period', nextVisit: 'Next visit',
+    activeContracts: 'active contracts', pausedContracts: 'paused contracts', visitsDueSoon: 'visits in next 30 days', noContracts: 'No contracts match these filters.',
+    contractDetails: 'Contract details', scheduledVisits: 'Scheduled visits', completedVisits: 'Completed visits', upcomingVisits: 'Upcoming visits',
+    generateMissingVisits: 'Generate missing visits', pauseContract: 'Pause contract', activateContract: 'Activate contract', cancelContract: 'Cancel contract', contractUpdated: 'Contract updated.',
+    contractConflicts: 'Visits requiring review',
+    contractActive: 'Active', contractPaused: 'Paused',
+    jobsToday: 'jobs today', followupsOpen: 'follow-ups open', overdue: 'overdue',
+    bookTitle: 'Book appointment', bookDesc: 'Pick a customer, a time and a crew. Double booking is blocked automatically.',
+    calendarTitle: 'Calendar', calendarDesc: 'See the whole schedule by day or week, with one clear column per crew.',
+    addCustomerTitle: 'Add customer', addCustomerDesc: 'Save a new caller once, then keep their complete service history together.',
+    appointmentsTitle: 'Appointments', appointmentsDesc: 'Search, filter, review and update any appointment.',
+    visitReportTitle: 'Visit report', visitReportDesc: 'Record what happened on site and create the next follow-up automatically.',
+    followUpsTitle: 'Follow-ups', followUpsDesc: 'Keep overdue calls, revisits and payment collection at the top of the list.',
+    recordsInSheet: 'The CRM runs on Supabase. Google Sheets is retained as a fixed recovery snapshot.', openSheet: 'Open recovery snapshot',
+    customerEyebrow: 'Customer records', addCustomerIntro: 'Name and phone are enough to save. The remaining details help the crew reach the customer quickly.',
+    customerName: 'Customer name', customerNamePlaceholder: 'Mohamed Abdelrahman', phone: 'Phone', secondaryPhone: 'Second phone', area: 'Area', address: 'Address', governorate: 'Governorate', secondaryAddress: 'Second address', addressPrimary: 'Primary address', addressSecondary: 'Second address', addressThird: 'Third address', addressFourth: 'Fourth address', addressFifth: 'Fifth address', newAddress: 'new address', bookingSourceHint: 'where the customer came from — defaults to their profile, change if needed',
+    contactStatus: 'Contact status', customerType: 'Customer type', contacted: 'Contacted', notContacted: 'Not contacted',
+    customerTypePotential: 'Potential', customerTypeInterested: 'Interested', customerTypeCustomer: 'Customer', customerTypeNotInterested: 'Not interested',
+    phoneLocalHint: 'Enter 8 digits without spaces. +973 is added automatically.', phoneIntlHint: 'Pick the country code, then type the number without the code.', building: 'Building', road: 'Road', block: 'Block', apartment: 'Apartment',
+    addressPlaceholder: '12 Street 9, Maadi', mapsLink: 'Google Maps link', mapsOptional: 'optional - created from the address when left blank',
+    leadSource: 'Lead source', notes: 'Notes', customerNotesPlaceholder: 'Gate code, floor, best time to call...', saveCustomer: 'Save customer', clear: 'Clear', delete: 'Delete', deleteReport: 'Delete report', back: 'Back', fromDate: 'From date', toDate: 'To date', callResult: 'Call result', addLead: 'Add lead',
+    loadMore: 'Load more', showingOf: 'Showing {shown} of {total}',
+    navManager: 'Manager', managerEyebrow: 'Month summary',
+    managerIntro: "The month's money, completion rate and everything still waiting for a decision.",
+    needsAction: 'Needs action', needsActionHint: 'Items waiting for a decision. Click one to open its list.',
+    howCounted: 'How these figures are counted', month: 'Month',
+    dayNo: '#', dayOrderLabel: 'Order within the day', noTimeYet: 'No time yet', noTimeOnly: 'Needs a time',
+    bookWithoutTime: 'Book the day only — set the time later', bothTimesOrNone: 'Enter both start and end, or leave both empty.',
+    secondVisitAddress: 'Second visit address', secondVisitAddressToggle: 'This visit covers a second address',
+    secondVisitAddressPlaceholder: 'Or type another address',
+    secondVisitAddressHint: "Saved on this visit only — the customer's own addresses are not changed.",
+    multiEmployeeHint: 'Hold Ctrl (or ⌘) to choose more than one.', addFollowUp: 'Add follow-up', multiServiceHint: 'Choose one or more services.',
+    bookingEyebrow: 'Schedule a visit', bookIntro: 'Choose the customer, service, time and crew. Availability is checked before saving.',
+    customer: 'Customer', searchCustomerPlaceholder: 'Search by name, phone or area', change: 'Change', service: 'Service', date: 'Date', start: 'Start', end: 'End',
+    crewVehicle: 'Technician / vehicle', price: 'Price', paymentStatus: 'Payment status', bookingNotesPlaceholder: 'What the customer described on the phone...',
+    bookAppointment: 'Book appointment', appointmentsEyebrow: 'Search and update', from: 'From', to: 'To', crew: 'Crew', status: 'Status', search: 'Search',
+    appointmentSearchPlaceholder: 'Name, phone, ID, service', sortNewestFirst: 'Newest first', sortOldestFirst: 'Oldest first', apply: 'Apply', reset: 'Reset', id: 'ID', time: 'Time', payment: 'Payment',
+    calendarEyebrow: 'Dispatch board', view: 'View', day: 'Day', week: 'Week', today: 'Today', previous: 'Previous', next: 'Next', crewFilter: 'Crew filter',
+    reportEyebrow: 'After the visit', reportIntro: 'Record the result, payment and notes. The CRM can create the follow-up automatically.',
+    navSettings: 'Settings',
+    appointment: 'Appointment', whatHappened: 'What happened', serviceCompleted: 'Service completed', paymentReceived: 'Payment received',
+    notCompletedReason: 'Reason not completed',
+    notCompletedReasonHint: 'Optional, but it is the only way the manager screen can tell you why visits are being missed.',
+    technicianNotes: 'Technician notes', reportNotesPlaceholder: 'What was done, what was found, what the customer said...',
+    photoDocument: 'Photo, video or document', pasteOrUpload: 'Paste a Drive link, or upload', upload: 'Upload', voiceNote: 'Voice note',
+    raiseFollowUp: 'Create a follow-up task', due: 'Due', optional: 'optional', reason: 'Reason', followUpAfterDays: 'Follow up after (days)',
+    followUpReasonPlaceholder: 'Leave blank to use the automatic rule', saveReport: 'Save report',
+    allReportsEyebrow: 'Completed field records', allReportsTitle: 'Visit reports',
+    allReportsIntro: 'Review every report submitted by the field team without opening the spreadsheet.',
+    reportsSearchPlaceholder: 'Customer, phone, report or appointment ID', allReportsCount: 'reports',
+    completedServices: 'services completed', paidReports: 'payments received', collectedTotal: 'total collected',
+    noReports: 'No visit reports match these filters.', showingReports: 'Showing {shown} of {total} reports.',
+    reportDetails: 'Visit report details', materialsUsed: 'Materials record', submittedAt: 'Submitted at',
+    viewDetails: 'View details', attachments: 'Attachments', noAttachments: 'No attachments.',
+    followUpsEyebrow: 'Tasks that need action', statusPending: 'Pending', statusCompleted: 'Completed', statusCancelled: 'Cancelled', all: 'All',
+    followUpSearchPlaceholder: 'Name, phone, reason', overdueOnly: 'Overdue only', refresh: 'Refresh', close: 'Close',
+
+    notSet: 'Not set', chooseService: 'Choose a service', chooseCrew: 'Choose a crew', allCrews: 'All crews', allStatuses: 'All statuses',
+    chooseOne: 'Choose one', choose: 'Choose', connectionError: 'The server did not answer. Check your connection and try again.',
+    appStartFailed: 'The app could not start', firstRunHint: 'If this is the first run, open the spreadsheet and choose CRM > Set up the spreadsheet.',
+    noCustomerMatches: 'No customer matches that.', addThem: 'Add customer', pickCustomerFirst: 'Pick a customer first.',
+    endAfterStart: 'The end time must be after the start time.', checkingCrew: 'Checking {crew}...',
+    loading: 'Loading...', noAppointmentsMatch: 'No appointments match those filters.', bookOne: 'Book one',
+    appointmentCount: '{count} appointment', appointmentsCount: '{count} appointments', totalAmount: '{amount} total', open: 'Open',
+    appointmentLimitHint: 'Latest 500 matches shown — use date or search filters for older records.',
+    when: 'When', map: 'map', bookedBy: 'Booked by', changeStatusTo: 'Change status to', addNote: 'Add a note',
+    noteOptional: 'optional', statusNotePlaceholder: 'Customer called to move it...', saveStatus: 'Save status', addVisitReport: 'Add visit report',
+    loadingSchedule: 'Loading the schedule...', noActiveCrews: 'No active crews are available.', nothingBooked: 'Nothing is booked here.', bookJob: 'Book a job',
+    followUpRule: 'Leave the date and reason blank and the system will choose them from the visit result.',
+    noVisitsWaiting: 'No visits are waiting for a report', chooseVisit: 'Choose the visit', reported: 'reported',
+    futureVisitWarning: 'That job has not happened yet. File the report after the visit.',
+    careful: 'Careful', duplicateReport: 'A report was already filed for this visit. Saving adds another report.',
+    fileTooLarge: 'That file is {size} MB. The limit is {limit} MB.', uploadingFile: 'Uploading {name}...', fileInDrive: '{name} is in Drive.', filesInDrive: '{count} file(s) saved in Drive.',
+    fileReadError: 'That file could not be read. Try another one.', loadingFollowUps: 'Loading...', nothingToChase: 'Nothing needs follow-up.',
+    overdueFlag: 'Overdue', dueToday: 'due today', markDone: 'Mark done', cancel: 'Cancel', reopen: 'Reopen', reschedule: 'Reschedule', rescheduleAfterDays: 'Follow up again after how many days?',
+    followUpCounts: '{pending} open - {overdue} overdue - {today} due today',
+    freeSlot: '{crew} is free from {start} to {end}.',
+    statusLabel: 'Status', customerLabel: 'Customer', crewLabel: 'Crew', serviceLabel: 'Service', priceLabel: 'Price',
+    phoneLabel: 'Phone', addressLabel: 'Address', notesLabel: 'Notes',
+    languageButton: 'العربية', appTitle: 'Service CRM',
+    customerSaved: 'Customer saved successfully as {id}.', appointmentBooked: 'Appointment {id} was booked successfully.',
+    appointmentUpdated: 'Appointment {id} was updated.', reportSaved: 'Visit report {id} was saved.',
+    fileUploaded: 'File uploaded successfully.', followUpUpdated: 'Follow-up {id} was updated.', genericSuccess: 'Saved successfully.',
+    genericError: 'Something went wrong. Try again.', invalidPrice: 'Price must be a number or left empty.',
+    duplicatePhone: 'That phone number already belongs to {name} ({id}). Use the existing customer record.',
+    invalidDate: 'Choose a valid date.', invalidStart: 'Choose a valid start time.', invalidEnd: 'Choose a valid end time.',
+    crewBusy: '{crew} is already booked from {start} to {end}. Choose another time or crew.',
+    statusScheduled: 'Scheduled', statusConfirmed: 'Confirmed', statusInProgress: 'In Progress', statusCompletedValue: 'Completed',
+    statusCancelledValue: 'Cancelled', statusNoShow: 'No Show', statusPendingValue: 'Pending',
+    paymentPaid: 'Paid', paymentUnpaid: 'Unpaid', paymentPartial: 'Partially Paid', expenseSubmitted: 'Submitted', expenseApproved: 'Approved', expenseRejected: 'Rejected', yes: 'Yes', no: 'No',
+    visitCompleted: 'Completed', visitPartiallyCompleted: 'Partially Completed', visitNotCompleted: 'Not Completed',
+    visitCustomerUnavailable: 'Customer Not Available', visitPostponed: 'Postponed',
+    reasonUnavailable: 'Customer was not available - reschedule the visit', reasonPostponed: 'Visit postponed - reschedule the visit', reasonRevisit: 'Job not finished - book the revisit',
+    reasonPayment: 'Collect the pending payment', reasonRoutine: 'Routine service check-in', reasonGeneral: 'Follow up with the customer',
+    navTechnicians: 'Technicians', navInventory: 'Inventory', navExpenses: 'Expenses',
+    techniciansTitle: 'Technicians', techniciansDesc: 'See each technician, email, appointments, missing reports and portal access.',
+    inventoryTitle: 'Inventory', inventoryDesc: 'Track pesticides, equipment and stock held by technicians.',
+    expensesTitle: 'Expenses', expensesDesc: 'Review fuel, repairs and daily field expenses.',
+    reportsRequired: 'reports required', lowStock: 'low stock', fieldTeam: 'Field team',
+    techniciansIntro: 'Each technician signs in with the registered Google email and sees only assigned work.',
+    stockControl: 'Stock control', addInventoryItem: 'Add inventory item', itemName: 'Item name',
+    category: 'Category', unit: 'Unit', openingQuantity: 'Opening quantity', minimumLevel: 'Minimum level',
+    saveItem: 'Save item', issueStock: 'Issue stock to technician', technician: 'Technician',
+    appointmentOptional: 'Appointment - optional', inventoryItem: 'Inventory item', quantity: 'Quantity',
+    issueStockButton: 'Issue and deduct from store', storeStock: 'Store stock', technicianCustody: 'Technician custody',
+    lastUpdated: 'Last updated', dailyCosts: 'Daily costs', totalExpenses: 'Total expenses',
+    description: 'Description', amount: 'Amount', receipt: 'Receipt', approve: 'Approve', reject: 'Reject',
+    noTechnicians: 'No technicians found.', emailMissing: 'Email missing - add it in Technicians_Vehicles.',
+    stockLines: 'stock lines', openPortal: 'Open portal', sendEmail: 'Send email', activeItems: 'active items',
+    issuedLines: 'issued lines', noInventory: 'No inventory items yet.', noCustody: 'No stock is currently held by technicians.',
+    noExpenses: 'No expenses match these filters.',
+    viewProfile: 'View profile', technicianProfile: 'Technician profile', upcomingJobs: 'upcoming jobs',
+    completedJobs: 'completed jobs', pendingReportsLabel: 'pending reports', openFollowups: 'open follow-ups',
+    submittedExpenses: 'expenses awaiting review', itemsWithTechnician: 'custody items', monthExpenses: 'month expenses',
+    appointmentsAndProgress: 'Appointments and progress', latestRecords: 'Latest records', appointmentStatus: 'Appointment status', visitReportsTitle: 'Visit reports',
+    reportStatus: 'Report status', reportFiled: 'Filed', reportMissing: 'Required', visitReports: 'Visit reports',
+    currentCustody: 'Current custody', collectedAmount: 'Collected', recentExpenses: 'Recent expenses',
+    approvedThisMonth: 'Approved this month', technicianFollowups: 'Related follow-ups', noData: 'No records found.',
+    customersTitle: 'Customers', customersDesc: 'Open the complete customer profile, service history, follow-ups and private call recordings.',
+    customerProfilesEyebrow: 'Customer profiles', customersIntro: 'Search for a customer and open one profile containing appointments, reports, follow-ups and call recordings.',
+    customerCreatedFrom: 'Registered from', customerCreatedTo: 'Registered to', customerPaymentFilter: 'Payment', registrationDate: 'Registered',
+    customerTypeFilter: 'Customer type', contactStatusFilter: 'Contact status', bookingEmployee: 'Booking employee', complaintVisit: 'Complaint', complaintHint: 'Leave unchecked for a normal appointment. Check it when this visit is a complaint.', customerAddressDetails: 'Customer address and location',
+    visitType: 'Visit type', visitTypeAppointment: 'Normal appointment', visitTypeInspection: 'Inspection', visitTypeComplaint: 'Complaint', visitTypeHint: 'Choose the purpose of this visit.', callRecordingLink: 'Call recording link', preliminaryPrice: 'Preliminary price', finalPrice: 'Final price', paymentMethod: 'Payment method', cash: 'Cash', benefitPay: 'BenefitPay', cheque: 'Cheque', card: 'Card', preliminaryPriceHint: 'An estimate only. The visit report is the money reference.', warranty: 'Warranty', warrantyMonthsLabel: 'Warranty (months)', warrantyNone: 'No warranty',
+    navWarranties: 'Warranties', warrantiesTitle: 'Warranties', warrantiesEyebrow: 'Warranties ending soon',
+    warrantiesIntro: 'Every active warranty, soonest to expire first — so you can follow up the moment cover ends.',
+    warrantiesTitleProfile: 'Warranties', warrantyStart: 'Start', warrantyExpiry: 'Expiry', warrantyRemaining: 'Remaining',
+    noWarranties: 'No warranties', warrantySearchPlaceholder: 'Name, phone, service', warrantyExpiringOnly: 'Expiring / expired only',
+    warrantyCounts: '{total} total - {soon} expiring soon - {expired} expired',
+    customersWithAppointments: 'with appointments', paidCustomers: 'fully paid customers', outstandingCustomers: 'customers with outstanding payments', withoutAppointments: 'without appointments',
+    paymentFullyPaid: 'Fully paid', paymentOutstanding: 'Outstanding', paymentNoDues: 'No dues', paymentNoAppointments: 'No appointments',
+    visitStatusHint: 'Completed = the service was fully done. Not completed = anything else (customer not available, postponed, or work unfinished).',
+    customerProfile: 'Customer profile', calls: 'calls', totalBilled: 'preliminary price', totalCollected: 'total collected',
+    addCallRecord: 'Add call record', privateDriveNote: 'Recordings are stored privately in Google Drive.',
+    callDate: 'Call date and time', direction: 'Direction', inbound: 'Inbound', outbound: 'Outbound', channel: 'Channel', other: 'Other',
+    duration: 'Duration', callRecording: 'Call recording', callNotes: 'Call notes', saveCall: 'Save call', callHistory: 'Call history',
+    recording: 'Recording', openRecording: 'Open recording', createdBy: 'Created by', noCalls: 'No calls recorded for this customer.',
+    privateFileSaved: '{name} was uploaded privately.', callSaved: 'The call was saved in the customer profile.', openMap: 'Open map',
+    loadFailedTitle: 'Data could not be loaded', retry: 'Retry',
+    authorizationHint: 'Open Apps Script, run setupSpreadsheet once, approve the requested permissions, then deploy a new version.'
+  },
+
+  ar: {
+    brandSubtitle: 'إدارة خدمات العملاء والفرق', signedInAs: 'تم تسجيل الدخول باسم', sections: 'أقسام النظام',
+    navHome: 'الرئيسية', navCustomers: 'العملاء', navContracts: 'العقود', navAddCustomer: 'إضافة عميل', navBook: 'حجز موعد',
+    navAppointments: 'المواعيد', navCalendar: 'التقويم', navVisitReport: 'إضافة تقرير', navAllReports: 'تقارير الزيارات', navFollowUps: 'المتابعات',
+    homeEyebrow: 'عمليات اليوم', homeTitle: 'ما الذي يحتاج إلى تنفيذ اليوم؟',
+    homeIntro: 'احجز الزيارات، وتابع الفرق، وسجّل التقارير، وأنهِ المتابعات من مكان واحد.',
+    contractsEyebrow: 'الخدمة الدورية للعملاء', contractsTitle: 'العقود السنوية',
+    contractsDesc: 'جدولة زيارات العملاء الدورية كل شهر أو شهرين أو ثلاثة أو أربعة أو ستة أشهر.',
+    contractsIntro: 'أنشئ العقد مرة واحدة وسيقوم النظام بجدولة الزيارات كل شهر أو شهرين أو ثلاثة أو أربعة أو ستة أشهر.',
+    addContract: 'إضافة عقد سنوي', contractStart: 'بداية العقد', contractEnd: 'نهاية العقد',
+    visitFrequency: 'دورية الزيارة', everyMonth: 'كل شهر', everyTwoMonths: 'كل شهرين', everyThreeMonths: 'كل ثلاثة أشهر', everyFourMonths: 'كل أربعة أشهر', everySixMonths: 'كل ستة أشهر', contractRescheduleHint: 'تقدر تقدّم أو تأخّر تاريخ أي زيارة من الموعد نفسه بأي عدد أيام.',
+    contractTechHint: 'يمكنك تعيين الفني أو تغييره لكل زيارة لاحقًا.', unassigned: 'غير معيّن',
+    pricePerVisit: 'سعر الزيارة', contractScheduleNote: 'ينشئ النظام المواعيد المستقبلية تلقائياً، ويعرض المواعيد المتعارضة لتغييرها يدوياً.',
+    saveContract: 'حفظ العقد وجدولة الزيارات', contractsSearchPlaceholder: 'اسم العميل أو رقم العقد', contractPeriod: 'مدة العقد', nextVisit: 'الزيارة القادمة',
+    activeContracts: 'عقود نشطة', pausedContracts: 'عقود موقوفة', visitsDueSoon: 'زيارات خلال 30 يوماً', noContracts: 'لا توجد عقود مطابقة لهذه الفلاتر.',
+    contractDetails: 'تفاصيل العقد', scheduledVisits: 'الزيارات المجدولة', completedVisits: 'الزيارات المكتملة', upcomingVisits: 'الزيارات القادمة',
+    generateMissingVisits: 'إنشاء المواعيد الناقصة', pauseContract: 'إيقاف العقد مؤقتاً', activateContract: 'تفعيل العقد', cancelContract: 'إلغاء العقد', contractUpdated: 'تم تحديث العقد.',
+    contractConflicts: 'زيارات تحتاج إلى مراجعة',
+    contractActive: 'نشط', contractPaused: 'موقوف مؤقتاً',
+    jobsToday: 'مواعيد اليوم', followupsOpen: 'متابعات مفتوحة', overdue: 'متأخرة',
+    bookTitle: 'حجز موعد', bookDesc: 'اختر العميل والوقت والفريق، وسيمنع النظام أي حجز متعارض تلقائياً.',
+    calendarTitle: 'التقويم', calendarDesc: 'اعرض جدول العمل باليوم أو الأسبوع، مع عمود واضح لكل فريق.',
+    addCustomerTitle: 'إضافة عميل', addCustomerDesc: 'سجّل العميل مرة واحدة واحتفظ بكل سجل خدماته في مكان واحد.',
+    appointmentsTitle: 'المواعيد', appointmentsDesc: 'ابحث عن أي موعد، وصفّه، وراجعه، وحدّث حالته.',
+    visitReportTitle: 'تقرير الزيارة', visitReportDesc: 'سجّل ما حدث في الموقع وأنشئ المتابعة التالية تلقائياً.',
+    followUpsTitle: 'المتابعات', followUpsDesc: 'ضع المكالمات والزيارات والتحصيلات المتأخرة في أعلى قائمة العمل.',
+    recordsInSheet: 'يتم حفظ السجلات وتشغيل النظام من Supabase. ملف Google Sheets محفوظ كنسخة استرجاع ثابتة.', openSheet: 'فتح نسخة الاسترجاع',
+    customerEyebrow: 'بيانات العملاء', addCustomerIntro: 'يكفي الاسم ورقم الهاتف للحفظ. باقي البيانات تساعد الفريق على الوصول للعميل بسرعة.',
+    customerName: 'اسم العميل', customerNamePlaceholder: 'محمد عبد الرحمن', phone: 'رقم الهاتف', secondaryPhone: 'رقم الهاتف الثاني', area: 'المنطقة', address: 'العنوان', governorate: 'المحافظة', secondaryAddress: 'عنوان ثانٍ', addressPrimary: 'العنوان الأساسي', addressSecondary: 'عنوان ثانٍ', addressThird: 'عنوان ثالث', addressFourth: 'عنوان رابع', addressFifth: 'عنوان خامس', newAddress: 'عنوان جديد', bookingSourceHint: 'العميل جاي منين — الافتراضي من ملفه، غيّره لو حابب',
+    contactStatus: 'حالة الاتصال', customerType: 'نوع العميل', contacted: 'تم الاتصال', notContacted: 'لم يتم الاتصال',
+    customerTypePotential: 'محتمل', customerTypeInterested: 'مهتم', customerTypeCustomer: 'عميل', customerTypeNotInterested: 'غير مهتم',
+    phoneLocalHint: 'أدخل 8 أرقام دون مسافات، ويُضاف +973 تلقائياً.', phoneIntlHint: 'اختر كود الدولة من القائمة ثم اكتب الرقم بدون الكود.', building: 'المبنى', road: 'الطريق', block: 'المجمع', apartment: 'الشقة',
+    addressPlaceholder: '12 شارع 9، المعادي', mapsLink: 'رابط خرائط Google', mapsOptional: 'اختياري - يتم إنشاؤه من العنوان عند تركه فارغاً',
+    leadSource: 'مصدر العميل', notes: 'ملاحظات', customerNotesPlaceholder: 'كود البوابة، الدور، أفضل وقت للاتصال...', saveCustomer: 'حفظ العميل', clear: 'مسح الحقول', delete: 'حذف', deleteReport: 'حذف التقرير', back: 'رجوع', fromDate: 'من تاريخ', toDate: 'إلى تاريخ', callResult: 'تقييم المكالمة', addLead: 'إضافة عميل محتمل',
+    loadMore: 'عرض المزيد', showingOf: 'معروض {shown} من {total}',
+    navManager: 'لوحة المدير', managerEyebrow: 'ملخص الشهر',
+    managerIntro: 'فلوس الشهر ونسبة الإنجاز وكل ما ينتظر قراراً.',
+    needsAction: 'يحتاج إجراء', needsActionHint: 'بنود واقفة ومحتاجة قرار. اضغط أي بند لفتح قائمته.',
+    howCounted: 'إزاي اتحسبت الأرقام دي', month: 'الشهر',
+    dayNo: '#', dayOrderLabel: 'الترتيب في اليوم', noTimeYet: 'بدون وقت', noTimeOnly: 'محتاج تحديد وقت',
+    bookWithoutTime: 'احجز اليوم فقط — الوقت يتحدد لاحقاً', bothTimesOrNone: 'أدخل وقت البداية والنهاية معاً، أو اتركهما فارغين.',
+    secondVisitAddress: 'عنوان ثانٍ للزيارة', secondVisitAddressToggle: 'الزيارة دي في عنوانين',
+    secondVisitAddressPlaceholder: 'أو اكتب عنواناً آخر',
+    secondVisitAddressHint: 'يتحفظ على هذه الزيارة فقط — عناوين العميل لا تتغيّر.',
+    multiEmployeeHint: 'اضغط Ctrl (أو ⌘) لاختيار أكثر من موظفة.', addFollowUp: 'إضافة متابعة', multiServiceHint: 'اختر خدمة واحدة أو أكثر.',
+    bookingEyebrow: 'جدولة زيارة', bookIntro: 'اختر العميل والخدمة والوقت والفريق. يتم فحص التوفر قبل الحفظ.',
+    customer: 'العميل', searchCustomerPlaceholder: 'ابحث بالاسم أو الهاتف أو المنطقة', change: 'تغيير', service: 'الخدمة', date: 'التاريخ', start: 'من', end: 'إلى',
+    crewVehicle: 'الفني / المركبة', price: 'السعر', paymentStatus: 'حالة الدفع', bookingNotesPlaceholder: 'وصف العميل للمشكلة أثناء المكالمة...',
+    bookAppointment: 'تأكيد حجز الموعد', appointmentsEyebrow: 'بحث وتحديث', from: 'من تاريخ', to: 'إلى تاريخ', crew: 'الفريق', status: 'الحالة', search: 'بحث',
+    appointmentSearchPlaceholder: 'الاسم أو الهاتف أو رقم الموعد أو الخدمة', sortNewestFirst: 'الأحدث أولاً', sortOldestFirst: 'الأقدم أولاً', apply: 'تطبيق', reset: 'إعادة الضبط', id: 'الرقم', time: 'الوقت', payment: 'الدفع',
+    calendarEyebrow: 'جدول توزيع الفرق', view: 'طريقة العرض', day: 'يوم', week: 'أسبوع', today: 'اليوم', previous: 'السابق', next: 'التالي', crewFilter: 'تصفية حسب الفريق',
+    reportEyebrow: 'بعد انتهاء الزيارة', reportIntro: 'سجّل النتيجة والدفع والملاحظات، ويمكن للنظام إنشاء المتابعة تلقائياً.',
+    navSettings: 'الإعدادات',
+    appointment: 'الموعد', whatHappened: 'نتيجة الزيارة', serviceCompleted: 'هل اكتملت الخدمة؟', paymentReceived: 'هل تم استلام الدفع؟',
+    notCompletedReason: 'سبب عدم الإنجاز',
+    notCompletedReasonHint: 'اختياري، لكنه الطريقة الوحيدة اللي تخلي لوحة المدير تعرف ليه الزيارات مش بتتم.',
+    technicianNotes: 'ملاحظات الفني', reportNotesPlaceholder: 'ما الذي تم تنفيذه؟ وما المشكلة التي تم العثور عليها؟ وماذا قال العميل؟',
+    photoDocument: 'صورة أو فيديو أو مستند', pasteOrUpload: 'الصق رابط Drive أو ارفع ملفاً', upload: 'رفع ملف', voiceNote: 'ملاحظة صوتية',
+    raiseFollowUp: 'إنشاء مهمة متابعة', due: 'تاريخ الاستحقاق', optional: 'اختياري', reason: 'سبب المتابعة', followUpAfterDays: 'المتابعة بعد عدد أيام',
+    followUpReasonPlaceholder: 'اتركه فارغاً لاستخدام القاعدة التلقائية', saveReport: 'حفظ تقرير الزيارة',
+    allReportsEyebrow: 'سجلات العمل الميداني المكتملة', allReportsTitle: 'تقارير الزيارات',
+    allReportsIntro: 'راجع جميع التقارير التي أرسلها الفنيون من داخل اللوحة دون فتح ملف البيانات.',
+    reportsSearchPlaceholder: 'العميل أو الهاتف أو رقم التقرير أو الموعد', allReportsCount: 'تقرير',
+    completedServices: 'خدمات تم تنفيذها', paidReports: 'دفعات تم استلامها', collectedTotal: 'إجمالي المحصل',
+    noReports: 'لا توجد تقارير زيارة مطابقة لهذه الفلاتر.', showingReports: 'يتم عرض {shown} من {total} تقرير.',
+    reportDetails: 'تفاصيل تقرير الزيارة', materialsUsed: 'سجل المواد', submittedAt: 'وقت الإرسال',
+    viewDetails: 'عرض التفاصيل', attachments: 'المرفقات', noAttachments: 'لا توجد مرفقات.',
+    followUpsEyebrow: 'مهام تحتاج إلى إجراء', statusPending: 'قيد الانتظار', statusCompleted: 'مكتملة', statusCancelled: 'ملغاة', all: 'الكل',
+    followUpSearchPlaceholder: 'الاسم أو الهاتف أو سبب المتابعة', overdueOnly: 'المتأخرة فقط', refresh: 'تحديث', close: 'إغلاق',
+
+    notSet: 'غير محدد', chooseService: 'اختر الخدمة', chooseCrew: 'اختر الفريق', allCrews: 'كل الفرق', allStatuses: 'كل الحالات',
+    chooseOne: 'اختر نتيجة', choose: 'اختر', connectionError: 'لم يستجب الخادم. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.',
+    appStartFailed: 'تعذر تشغيل النظام', firstRunHint: 'إذا كانت هذه أول مرة، افتح ملف البيانات واختر CRM ثم إعداد ملف البيانات.',
+    noCustomerMatches: 'لا يوجد عميل مطابق للبحث.', addThem: 'إضافة عميل جديد', pickCustomerFirst: 'اختر العميل أولاً.',
+    endAfterStart: 'يجب أن يكون وقت النهاية بعد وقت البداية.', checkingCrew: 'جارٍ التحقق من توفر {crew}...',
+    loading: 'جارٍ التحميل...', noAppointmentsMatch: 'لا توجد مواعيد مطابقة لهذه الفلاتر.', bookOne: 'حجز موعد جديد',
+    appointmentCount: 'موعد واحد', appointmentsCount: '{count} مواعيد', totalAmount: 'الإجمالي {amount}', open: 'فتح',
+    appointmentLimitHint: 'يتم عرض أحدث 500 نتيجة؛ استخدم التاريخ أو البحث للوصول إلى السجلات الأقدم.',
+    when: 'الموعد', map: 'الخريطة', bookedBy: 'تم الحجز بواسطة', changeStatusTo: 'تغيير الحالة إلى', addNote: 'إضافة ملاحظة',
+    noteOptional: 'اختياري', statusNotePlaceholder: 'اتصل العميل لتغيير الموعد...', saveStatus: 'حفظ الحالة', addVisitReport: 'إضافة تقرير زيارة',
+    loadingSchedule: 'جارٍ تحميل جدول العمل...', noActiveCrews: 'لا توجد فرق نشطة متاحة للحجز.', nothingBooked: 'لا توجد مواعيد في هذا الوقت.', bookJob: 'حجز زيارة',
+    followUpRule: 'اترك التاريخ والسبب فارغين ليختارهما النظام تلقائياً حسب نتيجة الزيارة.',
+    noVisitsWaiting: 'لا توجد زيارات في انتظار تقرير', chooseVisit: 'اختر الزيارة', reported: 'تم تسجيل تقرير',
+    futureVisitWarning: 'هذه الزيارة لم تحدث بعد. أضف التقرير بعد انتهاء الموعد.',
+    careful: 'تنبيه', duplicateReport: 'يوجد تقرير مسجل لهذه الزيارة بالفعل. الحفظ سيضيف تقريراً آخر.',
+    fileTooLarge: 'حجم الملف {size} ميجابايت، والحد الأقصى {limit} ميجابايت.', uploadingFile: 'جارٍ رفع {name}...', fileInDrive: 'تم حفظ {name} في Google Drive.', filesInDrive: 'تم حفظ {count} ملف في Google Drive.',
+    fileReadError: 'تعذر قراءة الملف. جرّب ملفاً آخر.', loadingFollowUps: 'جارٍ التحميل...', nothingToChase: 'لا توجد متابعات تحتاج إلى إجراء.',
+    overdueFlag: 'متأخرة', dueToday: 'مستحقة اليوم', markDone: 'تم التنفيذ', cancel: 'إلغاء', reopen: 'إعادة فتح', reschedule: 'تغيير الموعد', rescheduleAfterDays: 'المتابعة مرة أخرى بعد كم يومًا؟',
+    followUpCounts: '{pending} مفتوحة - {overdue} متأخرة - {today} مستحقة اليوم',
+    freeSlot: '{crew} متاح من {start} إلى {end}.',
+    statusLabel: 'الحالة', customerLabel: 'العميل', crewLabel: 'الفريق', serviceLabel: 'الخدمة', priceLabel: 'السعر',
+    phoneLabel: 'الهاتف', addressLabel: 'العنوان', notesLabel: 'الملاحظات',
+    languageButton: 'English', appTitle: 'نظام إدارة خدمات العملاء',
+    customerSaved: 'تم حفظ العميل بنجاح برقم {id}.', appointmentBooked: 'تم حجز الموعد {id} بنجاح.',
+    appointmentUpdated: 'تم تحديث الموعد {id}.', reportSaved: 'تم حفظ تقرير الزيارة {id}.',
+    fileUploaded: 'تم رفع الملف بنجاح.', followUpUpdated: 'تم تحديث المتابعة {id}.', genericSuccess: 'تم الحفظ بنجاح.',
+    genericError: 'حدث خطأ. حاول مرة أخرى.', invalidPrice: 'يجب أن يكون السعر رقماً أو يُترك فارغاً.',
+    duplicatePhone: 'رقم الهاتف مسجل بالفعل للعميل {name} ({id}). استخدم سجل العميل الموجود.',
+    invalidDate: 'اختر تاريخاً صحيحاً.', invalidStart: 'اختر وقت بداية صحيحاً.', invalidEnd: 'اختر وقت نهاية صحيحاً.',
+    crewBusy: '{crew} محجوز بالفعل من {start} إلى {end}. اختر وقتاً أو فريقاً آخر.',
+    statusScheduled: 'مجدول', statusConfirmed: 'مؤكد', statusInProgress: 'قيد التنفيذ', statusCompletedValue: 'مكتمل',
+    statusCancelledValue: 'ملغي', statusNoShow: 'لم يحضر العميل', statusPendingValue: 'قيد الانتظار',
+    paymentPaid: 'مدفوع', paymentUnpaid: 'غير مدفوع', paymentPartial: 'مدفوع جزئياً', expenseSubmitted: 'مرسل للمراجعة', expenseApproved: 'معتمد', expenseRejected: 'مرفوض', yes: 'نعم', no: 'لا',
+    visitCompleted: 'مكتملة', visitPartiallyCompleted: 'مكتملة جزئياً', visitNotCompleted: 'غير مكتملة',
+    visitCustomerUnavailable: 'العميل غير متاح', visitPostponed: 'مؤجل',
+    reasonUnavailable: 'العميل غير متاح - إعادة جدولة الزيارة', reasonPostponed: 'الزيارة مؤجلة - إعادة جدولة الزيارة', reasonRevisit: 'العمل غير مكتمل - حجز زيارة أخرى',
+    reasonPayment: 'تحصيل المبلغ المستحق', reasonRoutine: 'متابعة دورية للخدمة', reasonGeneral: 'متابعة العميل',
+    navTechnicians: 'الفنيون', navInventory: 'المخزون', navExpenses: 'المصروفات',
+    techniciansTitle: 'الفنيون', techniciansDesc: 'تابع كل فني وبريده ومواعيده والتقارير المطلوبة ورابط البوابة.',
+    inventoryTitle: 'المخزون', inventoryDesc: 'تابع المبيدات والأدوات والكميات الموجودة مع كل فني.',
+    expensesTitle: 'المصروفات', expensesDesc: 'راجع البنزين والصيانة والمصروفات اليومية للفنيين.',
+    reportsRequired: 'تقارير مطلوبة', lowStock: 'أصناف منخفضة', fieldTeam: 'فريق العمل الميداني',
+    techniciansIntro: 'كل فني يدخل ببريد Google المسجل ويشاهد مواعيده وبياناته فقط.',
+    stockControl: 'إدارة المخزون', addInventoryItem: 'إضافة صنف للمخزون', itemName: 'اسم الصنف',
+    category: 'النوع', unit: 'الوحدة', openingQuantity: 'الكمية الافتتاحية', minimumLevel: 'الحد الأدنى',
+    saveItem: 'حفظ الصنف', issueStock: 'تسليم مخزون للفني', technician: 'الفني',
+    appointmentOptional: 'الموعد - اختياري', inventoryItem: 'صنف المخزون', quantity: 'الكمية',
+    issueStockButton: 'تسليم وخصم من المخزن', storeStock: 'مخزون المكتب', technicianCustody: 'العهدة مع الفنيين',
+    lastUpdated: 'آخر تحديث', dailyCosts: 'التكاليف اليومية', totalExpenses: 'إجمالي المصروفات',
+    description: 'الوصف', amount: 'المبلغ', receipt: 'الإيصال', approve: 'اعتماد', reject: 'رفض',
+    noTechnicians: 'لا يوجد فنيون مسجلون.', emailMissing: 'البريد غير مسجل - أضفه في صفحة الفنيين.',
+    stockLines: 'أصناف معه', openPortal: 'فتح بوابة الفني', sendEmail: 'إرسال بريد', activeItems: 'أصناف نشطة',
+    issuedLines: 'عهد مرتبطة بمواعيد', noInventory: 'لا توجد أصناف في المخزون.', noCustody: 'لا توجد عهدة حالياً مع الفنيين.',
+    noExpenses: 'لا توجد مصروفات مطابقة للفلاتر.',
+    viewProfile: 'فتح الملف والمتابعة', technicianProfile: 'ملف الفني', upcomingJobs: 'مواعيد قادمة',
+    completedJobs: 'زيارات منتهية', pendingReportsLabel: 'تقارير مطلوبة', openFollowups: 'متابعات مفتوحة',
+    submittedExpenses: 'مصروفات بانتظار المراجعة', itemsWithTechnician: 'أصناف في العهدة', monthExpenses: 'مصروفات الشهر',
+    appointmentsAndProgress: 'المواعيد وحالة التنفيذ', latestRecords: 'أحدث السجلات', appointmentStatus: 'حالة الموعد', visitReportsTitle: 'تقارير الزيارة',
+    reportStatus: 'حالة التقرير', reportFiled: 'تم تسجيل التقرير', reportMissing: 'التقرير مطلوب', visitReports: 'تقارير الزيارات',
+    currentCustody: 'العهدة الحالية', collectedAmount: 'المبلغ المحصل', recentExpenses: 'أحدث المصروفات',
+    approvedThisMonth: 'المعتمد هذا الشهر', technicianFollowups: 'المتابعات المرتبطة', noData: 'لا توجد بيانات مسجلة.',
+    customersTitle: 'العملاء', customersDesc: 'افتح بروفايل العميل الكامل وسجل الخدمات والمتابعات وتسجيلات المكالمات الخاصة.',
+    customerProfilesEyebrow: 'بروفايلات العملاء', customersIntro: 'ابحث عن العميل وافتح ملفاً واحداً يضم المواعيد والتقارير والمتابعات وتسجيلات المكالمات.',
+    customerCreatedFrom: 'تاريخ التسجيل من', customerCreatedTo: 'تاريخ التسجيل إلى', customerPaymentFilter: 'حالة الدفع', registrationDate: 'تاريخ التسجيل',
+    customerTypeFilter: 'نوع العميل', contactStatusFilter: 'حالة الاتصال', bookingEmployee: 'الموظفة المسؤولة عن الحجز', complaintVisit: 'شكوى', complaintHint: 'اتركها فارغة للحجز العادي، وفعّلها إذا كانت هذه الزيارة شكوى.', customerAddressDetails: 'تفاصيل عنوان وموقع العميل',
+    visitType: 'نوع الزيارة', visitTypeAppointment: 'موعد عادي', visitTypeInspection: 'معاينة', visitTypeComplaint: 'شكوى', visitTypeHint: 'اختر الغرض من هذه الزيارة.', callRecordingLink: 'رابط تسجيل المكالمة', preliminaryPrice: 'السعر المبدئي', finalPrice: 'السعر النهائي', paymentMethod: 'طريقة الدفع', cash: 'كاش', benefitPay: 'بنفت باي', cheque: 'شيك', card: 'كارد', preliminaryPriceHint: 'تقدير مبدئي فقط. تقرير الزيارة هو المرجع للمبالغ.', warranty: 'الضمان', warrantyMonthsLabel: 'الضمان (بالأشهر)', warrantyNone: 'بدون ضمان',
+    navWarranties: 'الضمانات', warrantiesTitle: 'الضمانات', warrantiesEyebrow: 'ضمانات قرّبت تخلص',
+    warrantiesIntro: 'كل ضمان ساري، الأقرب انتهاءً في الأول — عشان تتابع العميل بمجرد ما يخلص ضمانه.',
+    warrantiesTitleProfile: 'الضمانات', warrantyStart: 'يبدأ', warrantyExpiry: 'ينتهي', warrantyRemaining: 'المتبقي',
+    noWarranties: 'لا توجد ضمانات', warrantySearchPlaceholder: 'الاسم أو الهاتف أو الخدمة', warrantyExpiringOnly: 'اللي قرّب يخلص / خلص فقط',
+    warrantyCounts: 'الإجمالي {total} - {soon} قرّبت تخلص - {expired} خلصت',
+    customersWithAppointments: 'لديهم مواعيد', paidCustomers: 'عملاء دفعوا بالكامل', outstandingCustomers: 'عملاء عليهم مبالغ مستحقة', withoutAppointments: 'بدون مواعيد',
+    paymentFullyPaid: 'مدفوع بالكامل', paymentOutstanding: 'مبالغ مستحقة', paymentNoDues: 'لا مستحقات', paymentNoAppointments: 'بدون مواعيد',
+    visitStatusHint: 'مكتمل = تم تنفيذ الخدمة بالكامل. غير مكتمل = أي حالة تانية (العميل لم يحضر، مؤجل، أو الشغل ما خلصش).',
+    customerProfile: 'بروفايل العميل', calls: 'مكالمات', totalBilled: 'السعر المبدئي', totalCollected: 'إجمالي المحصل',
+    addCallRecord: 'إضافة مكالمة للعميل', privateDriveNote: 'يتم حفظ التسجيلات بشكل خاص داخل Google Drive.',
+    callDate: 'تاريخ ووقت المكالمة', direction: 'اتجاه المكالمة', inbound: 'واردة', outbound: 'صادرة', channel: 'القناة', other: 'أخرى',
+    duration: 'المدة', callRecording: 'تسجيل المكالمة', callNotes: 'ملاحظات المكالمة', saveCall: 'حفظ المكالمة', callHistory: 'سجل المكالمات',
+    recording: 'التسجيل', openRecording: 'فتح التسجيل', createdBy: 'أضيفت بواسطة', noCalls: 'لا توجد مكالمات مسجلة لهذا العميل.',
+    privateFileSaved: 'تم رفع {name} بشكل خاص.', callSaved: 'تم حفظ المكالمة داخل بروفايل العميل.', openMap: 'فتح الخريطة',
+    loadFailedTitle: 'تعذر تحميل البيانات', retry: 'إعادة المحاولة',
+    authorizationHint: 'افتح Apps Script وشغّل setupSpreadsheet مرة واحدة، وافق على الصلاحيات المطلوبة، ثم انشر إصداراً جديداً.'
+  }
+};
+
+function currentLang() {
+  return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+}
+
+function uiLocale() {
+  return currentLang() === 'ar' ? 'ar-BH-u-nu-latn' : 'en-BH';
+}
+
+function t(key, vars) {
+  const lang = currentLang();
+  let text = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  Object.entries(vars || {}).forEach(([name, value]) => {
+    text = text.replace(new RegExp('\\{' + name + '\\}', 'g'), String(value));
+  });
+  return text;
+}
+
+function initializeLanguage(preferred) {
+  const saved = localStorage.getItem('serviceCrmLanguage');
+  const browser = (navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  const lang = saved || preferred || browser;
+  setUiLanguage(lang === 'ar' ? 'ar' : 'en', false);
+}
+
+function setUiLanguage(lang, refresh) {
+  lang = lang === 'ar' ? 'ar' : 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  localStorage.setItem('serviceCrmLanguage', lang);
+  applyTranslations();
+
+  const toggle = document.getElementById('lang-toggle');
+  if (toggle) {
+    toggle.textContent = t('languageButton');
+    toggle.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
+  }
+  document.title = t('appTitle');
+
+  if (refresh !== false && typeof window.onCrmLanguageChanged === 'function') {
+    window.onCrmLanguageChanged();
+  }
+}
+
+function applyTranslations(root) {
+  const scope = root || document;
+  scope.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  scope.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+  });
+  scope.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.setAttribute('title', t(el.dataset.i18nTitle));
+  });
+  scope.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+}
+
+Object.assign(I18N.ar, {
+  navLeads: 'العملاء المحتملون',
+  leadsEyebrow: 'قناة واتساب',
+  leadsTitle: 'عملاء واتساب المحتملون',
+  leadsDesc: 'راجع أرقام واتساب الجديدة التي تم تسجيلها تلقائياً من Green API.',
+  leadsIntro: 'أي رقم جديد يتواصل معك على واتساب يظهر هنا تلقائياً قبل تحويله إلى عميل.',
+  leadsSearchPlaceholder: 'ابحث بالاسم أو الرقم أو الرسالة',
+  newLeads: 'عملاء جدد',
+  existingCustomers: 'عملاء موجودون',
+  statusNewLead: 'عميل محتمل جديد',
+  statusExistingCustomer: 'عميل موجود',
+  lastMessage: 'آخر رسالة',
+  lastContact: 'آخر تواصل',
+  messages: 'الرسائل',
+  openWhatsApp: 'فتح واتساب',
+  noLeads: 'لا توجد Leads مطابقة لهذه الفلاتر.'
+});
+
+const VALUE_KEYS = {
+  'Scheduled': 'statusScheduled', 'Confirmed': 'statusConfirmed', 'In Progress': 'statusInProgress',
+  'Completed': 'statusCompletedValue', 'Cancelled': 'statusCancelledValue', 'No Show': 'statusNoShow',
+  'Pending': 'statusPendingValue', 'Paid': 'paymentPaid', 'Unpaid': 'paymentUnpaid', 'Partially Paid': 'paymentPartial',
+  'Submitted': 'expenseSubmitted', 'Approved': 'expenseApproved', 'Rejected': 'expenseRejected',
+  'Yes': 'yes', 'No': 'no', 'Partially Completed': 'visitPartiallyCompleted', 'Not Completed': 'visitNotCompleted',
+  'Customer Not Available': 'visitCustomerUnavailable', 'Postponed': 'visitPostponed', 'Active': 'contractActive', 'Paused': 'contractPaused',
+  'Potential': 'customerTypePotential', 'Interested': 'customerTypeInterested', 'Customer': 'customerTypeCustomer', 'Not Interested': 'customerTypeNotInterested',
+  'Contacted': 'contacted', 'Not Contacted': 'notContacted',
+  'Cash': 'cash', 'BenefitPay': 'benefitPay', 'Cheque': 'cheque', 'Card': 'card'
+};
+
+const REASON_KEYS = {
+  'Customer was not available — reschedule the visit': 'reasonUnavailable',
+  'Customer was not available - reschedule the visit': 'reasonUnavailable',
+  'Visit postponed - reschedule the visit': 'reasonPostponed',
+  'Job not finished — book the revisit': 'reasonRevisit',
+  'Job not finished - book the revisit': 'reasonRevisit',
+  'Collect the pending payment': 'reasonPayment',
+  'Routine service check-in': 'reasonRoutine',
+  'Follow up with the customer': 'reasonGeneral'
+};
+
+function valueLabel(value) {
+  const key = VALUE_KEYS[String(value || '')];
+  return key ? t(key) : String(value || '');
+}
+
+function reasonLabel(value) {
+  const key = REASON_KEYS[String(value || '')];
+  return key ? t(key) : String(value || '');
+}
+
+function translatedOptions(values) {
+  return (values || []).map(value => ({ value, label: valueLabel(value) }));
+}
+
+function translateApiMessage(fn, message, data, ok) {
+  if (currentLang() !== 'ar') return message || '';
+  data = data || {};
+
+  if (ok) {
+    if (fn === 'addCustomer') return t('customerSaved', { id: data.customerId || '' });
+    if (fn === 'createAppointment') return t('appointmentBooked', { id: data.appointmentId || '' });
+    if (fn === 'updateAppointmentStatus') return t('appointmentUpdated', { id: data.appointmentId || '' });
+    if (fn === 'addVisitReport') return t('reportSaved', { id: data.reportId || '' });
+    if (fn === 'uploadFileToDrive') return t('fileUploaded');
+    if (fn === 'updateFollowUpStatus') return t('followUpUpdated', { id: data.followUpId || '' });
+    return message || '';
+  }
+
+  const msg = String(message || '');
+  if (!msg) return t('genericError');
+  if (/server did not answer/i.test(msg)) return t('connectionError');
+  if (/Price must be a number/i.test(msg)) return t('invalidPrice');
+  if (/end time must be after/i.test(msg)) return t('endAfterStart');
+  if (/Pick a valid date|date must look like/i.test(msg)) return t('invalidDate');
+  if (/start time must look like/i.test(msg)) return t('invalidStart');
+  if (/end time must look like/i.test(msg)) return t('invalidEnd');
+
+  let m = msg.match(/That phone number already belongs to (.+) \((CUST-[^)]+)\)/i);
+  if (m) return t('duplicatePhone', { name: m[1], id: m[2] });
+
+  m = msg.match(/^(.+?) is already booked from (\d\d:\d\d) to (\d\d:\d\d)/i);
+  if (m) return t('crewBusy', { crew: m[1], start: m[2], end: m[3] });
+
+  return msg;
+}
+</script>

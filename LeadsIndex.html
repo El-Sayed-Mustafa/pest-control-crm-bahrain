@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><?= appName ?> - Leads</title>
+  <style>
+    :root{--navy:#182842;--blue:#2563eb;--line:#d9e3ea;--bg:#f4f7f8;--card:#fff;--text:#14202b;--muted:#64748b;--green:#0f8a5f;--orange:#b7791f}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px}
+    header{background:linear-gradient(135deg,var(--navy),#0f4c5c);color:#fff;padding:18px 22px;position:sticky;top:0;z-index:5;box-shadow:0 8px 24px rgba(15,23,42,.16)}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1280px;margin:auto}.brand h1{margin:0;font-size:20px}.brand p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
+    .wrap{max-width:1280px;margin:22px auto;padding:0 16px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;text-decoration:none;font-weight:700}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}.btn.tiny{padding:7px 10px;border-radius:10px;font-size:12px}
+    .hero,.filters,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(15,23,42,.06)}.hero{padding:20px;margin-bottom:16px}.hero h2{margin:0 0 6px;font-size:28px}.hero p{margin:0;color:var(--muted)}
+    .filters{padding:14px;display:grid;grid-template-columns:2fr repeat(4,minmax(130px,1fr)) auto;gap:10px;align-items:end;margin-bottom:16px}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;font:inherit}
+    .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.kpi b{display:block;font-size:24px}.kpi span{color:var(--muted);font-size:13px}
+    .tablewrap{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:auto}.table{width:100%;border-collapse:collapse;min-width:920px}.table th{background:#111827;color:#fff;text-align:right;font-size:12px;padding:12px}.table td{border-top:1px solid var(--line);padding:12px;vertical-align:top}.name{font-weight:800}.id,.muted{color:var(--muted);font-size:12px}.msg{max-width:380px;white-space:normal;line-height:1.55}.phone{direction:ltr;unicode-bidi:embed;font-weight:900;color:#064e3b}.pill{display:inline-flex;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}.new{background:#fff7ed;color:var(--orange)}.existing{background:#e7f8ef;color:var(--green)}.incoming{background:#eff6ff;color:#1d4ed8}.outgoing{background:#f0fdf4;color:#15803d}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.copy{border:1px solid var(--line);background:#f8fafc;border-radius:9px;padding:6px 8px;cursor:pointer}.empty{text-align:center;color:var(--muted);padding:28px}.toast{position:fixed;bottom:18px;left:18px;background:#111827;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:20}
+    @media(max-width:820px){.bar{align-items:flex-start;flex-direction:column}.filters{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.hero h2{font-size:23px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <h1>عملاء واتساب المحتملون</h1>
+        <p><?= appName ?> · Green API Leads</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="back">الرجوع للـ CRM</button>
+        <button class="btn ghost" id="refresh">تحديث</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h2>Leads</h2>
+      <p>أي رقم جديد يتواصل معك على واتساب يظهر هنا تلقائياً. البيانات محفوظة في تاب Leads داخل Google Sheets.</p>
+    </section>
+
+    <section class="filters">
+      <div class="field"><label for="q">بحث</label><input id="q" type="search" placeholder="الاسم أو الرقم أو الرسالة"></div>
+      <div class="field"><label for="from">من تاريخ</label><input id="from" type="date"></div>
+      <div class="field"><label for="to">إلى تاريخ</label><input id="to" type="date"></div>
+      <div class="field"><label for="status">الحالة</label><select id="status"><option value="">كل الحالات</option><option value="New">New</option><option value="Existing Customer">Existing Customer</option></select></div>
+      <div class="field"><label for="direction">الاتجاه</label><select id="direction"><option value="">الكل</option><option value="Incoming">وارد</option><option value="Outgoing">صادر</option></select></div>
+      <button class="btn primary" id="apply">تطبيق</button>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+    <section class="tablewrap">
+      <table class="table">
+        <thead><tr><th>الاسم</th><th>الرقم</th><th>آخر رسالة</th><th>الاتجاه</th><th>الحالة</th><th>آخر تواصل</th><th>عدد الرسائل</th><th></th></tr></thead>
+        <tbody id="body"><tr><td colspan="8" class="empty">جاري التحميل...</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+    function phoneForCopy(value){let raw=String(value||'').trim();let d=raw.replace(/[^\d+]/g,'');if(d.startsWith('00'))d='+'+d.slice(2).replace(/\D/g,'');if(d.startsWith('+'))return '+'+d.slice(1).replace(/\D/g,'');d=d.replace(/\D/g,'');if(d.length===8)return '+973'+d;if(d.startsWith('973'))return '+'+d;return d;}
+    function wa(phone){const d=phoneForCopy(phone).replace(/\D/g,'');return d?'https://wa.me/'+d:'#';}
+    function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;setTimeout(()=>t.hidden=true,3000);}
+    function copy(text){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();return Promise.resolve();}
+    function call(fn,arg){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](arg));}
+    function pill(text, cls){return '<span class="pill '+cls+'">'+esc(text)+'</span>';}
+    async function load(){
+      $('#body').innerHTML='<tr><td colspan="8" class="empty">جاري التحميل...</td></tr>';
+      const res=await call('getLeadsDashboard',{query:$('#q').value,dateFrom:$('#from').value,dateTo:$('#to').value,status:$('#status').value,direction:$('#direction').value}).catch(e=>({ok:false,message:e.message||String(e)}));
+      if(!res.ok){$('#body').innerHTML='<tr><td colspan="8" class="empty">'+esc(res.message||'تعذر تحميل البيانات')+'</td></tr>';return;}
+      const data=res.data||{}, counts=data.counts||{}, leads=data.leads||[];
+      $('#kpis').innerHTML=[
+        ['الإجمالي',counts.total||0],['جدد',counts.newLeads||0],['عملاء موجودون',counts.existingCustomers||0],['وارد',counts.inbound||0],['صادر',counts.outbound||0]
+      ].map(x=>'<div class="kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
+      $('#body').innerHTML=leads.length?leads.map(l=>{
+        const name=l.customerName||l.displayName||'-', phone=phoneForCopy(l.phone), linked=l.existingCustomerId||l.convertedCustomerId||'';
+        const statusCls=l.status==='Existing Customer'?'existing':'new', dirCls=l.direction==='Outgoing'?'outgoing':'incoming';
+        return '<tr><td><div class="name">'+esc(name)+'</div><div class="id">'+esc(l.leadId||'')+'</div></td>'+
+        '<td><span class="phone">'+esc(phone||l.phone||'-')+'</span> <button class="copy" data-copy="'+esc(phone)+'">📋</button></td>'+
+        '<td class="msg">'+esc(l.lastMessage||'-')+(l.mediaLink?'<br><a target="_blank" rel="noopener" href="'+esc(l.mediaLink)+'">مرفق</a>':'')+'</td>'+
+        '<td>'+pill(l.direction==='Outgoing'?'صادر':'وارد',dirCls)+'</td><td>'+pill(l.status||'New',statusCls)+(linked?'<br><span class="id">'+esc(linked)+'</span>':'')+'</td>'+
+        '<td class="muted">'+esc(l.lastContactDate||l.updatedAt||'-')+'</td><td>'+esc(l.messageCount||0)+'</td>'+
+        '<td class="row-actions"><a class="btn tiny primary" target="_blank" rel="noopener" href="'+esc(wa(l.phone))+'">واتساب</a></td></tr>';
+      }).join(''):'<tr><td colspan="8" class="empty">لا توجد Leads مطابقة.</td></tr>';
+    }
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){copy(b.dataset.copy).then(()=>toast('تم نسخ الرقم '+b.dataset.copy));}});
+    $('#apply').addEventListener('click',load); $('#refresh').addEventListener('click',load); $('#back').addEventListener('click',()=>{location.href=location.href.split('?')[0]+'?refresh=leads';});
+    ['#q','#from','#to','#status','#direction'].forEach(s=>$(s).addEventListener('change',load));
+    $('#q').addEventListener('input',()=>{clearTimeout(window.__leadTimer);window.__leadTimer=setTimeout(load,300);});
+    load();
+  </script>
+</body>
+</html>
